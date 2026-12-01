@@ -13,8 +13,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Tenor+Sans&family=Marck+Script&family=IBM+Plex+Mono:wght@500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
+<div class="preloader" aria-hidden="true">
+  <img src="img/logo-mark.png" alt="">
+  <div class="preloader__bar"><i></i></div>
+</div>
 
 <div class="bar" aria-hidden="true">
   <div class="bar__track">
@@ -48,7 +53,7 @@
   <a href="index.html#contacts">Контакты</a>
   <span class="label">Жуковский, ул. Гудкова, д. 20</span>
   <a href="tel:+79262315388">+7 926 231-53-88</a>
-  <a href="https://wa.me/79262315388" target="_blank" rel="noopener" class="btn btn--fill">Написать в WhatsApp</a>
+  <a href="https://wa.me/79262315388" target="_blank" rel="noopener" class="more more--accent"><span>Написать в WhatsApp</span><span class="more__arrow"><svg viewBox="0 0 6 10" aria-hidden="true"><path d="M1 1l5 4-5 4"/></svg></span></a>
 </div>
 
 <main>
@@ -83,8 +88,8 @@
       <ul class="modal__specs"></ul>
       <div class="modal__desc"></div>
       <div class="modal__actions">
-        <a data-wa class="btn btn--fill" target="_blank" rel="noopener">Заказать в WhatsApp</a>
-        <a data-tg class="btn btn--line" target="_blank" rel="noopener">Написать в Telegram</a>
+        <a data-wa class="more more--accent" target="_blank" rel="noopener"><span>Заказать в WhatsApp</span><span class="more__arrow"><svg viewBox="0 0 6 10" aria-hidden="true"><path d="M1 1l5 4-5 4"/></svg></span></a>
+        <a data-tg class="more" target="_blank" rel="noopener"><span>Написать в Telegram</span><span class="more__arrow"><svg viewBox="0 0 6 10" aria-hidden="true"><path d="M1 1l5 4-5 4"/></svg></span></a>
       </div>
     </div>
   </div>

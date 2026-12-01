@@ -65,16 +65,10 @@ const slider = $("[data-slider]");
 if (slider) {
   const track = $("[data-track]", slider);
   const bar = $(".progress i", slider);
-  const tabs = $("[data-slider-tabs]");
-  let cat = "all";
-  const cats = [["all", "Все"], ...Object.entries(C)];
-  tabs.innerHTML = cats.map(([k, v]) => `<button class="tab" data-cat="${k}">${v}</button>`).join("");
   const render = () => {
-    $$(".tab", tabs).forEach((t) => t.classList.toggle("is-active", t.dataset.cat === cat));
-    // сначала товары в наличии
-    const list = (cat === "all" ? P : P.filter((p) => p.category === cat)).slice().sort((a, b) => !!a.badge - !!b.badge);
+    // все товары, сначала те, что в наличии
+    const list = P.slice().sort((a, b) => !!a.badge - !!b.badge);
     track.innerHTML = list.map(cardHTML).join("");
-    track.scrollLeft = 0;
     update();
   };
   const update = () => {
@@ -88,12 +82,26 @@ if (slider) {
   $("[data-next]", slider).addEventListener("click", () => track.scrollBy({ left: step(), behavior: "smooth" }));
   track.addEventListener("scroll", update, { passive: true });
   window.addEventListener("resize", update);
-  tabs.addEventListener("click", (e) => {
-    const t = e.target.closest(".tab");
-    if (t) { cat = t.dataset.cat; render(); }
-  });
   render();
 }
+
+/* ---------- Прелоадер: логотип + линия загрузки ---------- */
+(() => {
+  const pre = $(".preloader");
+  const finish = () => {
+    if (!pre || pre.classList.contains("is-done")) { document.documentElement.classList.add("is-loaded"); return; }
+    pre.classList.add("is-done");
+    setTimeout(() => {
+      pre.classList.add("is-hidden");
+      document.documentElement.classList.add("is-loaded"); // запускает появление названия
+    }, 350);
+  };
+  const start = performance.now();
+  const ready = () => setTimeout(finish, Math.max(0, 900 - (performance.now() - start)));
+  if (document.readyState === "complete") ready();
+  else window.addEventListener("load", ready);
+  setTimeout(finish, 4000); // на медленном интернете не держим дольше 4 секунд
+})();
 
 /* ---------- Видео: играют, только когда видны ---------- */
 const vio = new IntersectionObserver((entries) => entries.forEach((e) => {
