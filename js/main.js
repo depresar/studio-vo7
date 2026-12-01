@@ -113,7 +113,11 @@ if (grid && window.PRODUCTS) {
     modal.querySelector(".product__cat").textContent = CATEGORIES[p.category];
     modal.querySelector(".h3").textContent = p.name;
     modal.querySelector(".modal__price").textContent = fmt(p);
-    modal.querySelector(".modal__desc").textContent = p.desc || "";
+    const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    modal.querySelector(".modal__specs").innerHTML = (p.specs || []).map((l) => `<li>${esc(l)}</li>`).join("");
+    modal.querySelector(".modal__desc").innerHTML = (p.text || []).map((l) => `<p>${esc(l)}</p>`).join("");
+    modal.querySelector(".modal__img").scrollTop = 0;
+    modal.querySelector(".modal__box").scrollTop = 0;
     modal.querySelector("[data-wa]").href = waLink(`Здравствуйте! Хочу заказать «${p.name}».`);
     modal.querySelector("[data-tg]").href = tgLink();
     modal.classList.add("is-open");

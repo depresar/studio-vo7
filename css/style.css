@@ -267,7 +267,12 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .modal__body { padding: clamp(28px, 4vw, 48px); display: flex; flex-direction: column; gap: 14px; }
 .modal__body .h3 { font-size: clamp(32px, 3vw, 44px); }
 .modal__price { font-family: var(--serif); font-size: 32px; }
-.modal__desc { color: var(--muted); margin: 0; }
+.modal__specs { list-style: none; padding: 0; margin: 4px 0 0; border-top: 1px solid var(--line); }
+.modal__specs li { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.modal__specs li::first-letter { text-transform: uppercase; }
+.modal__desc { color: var(--muted); font-size: 15px; }
+.modal__desc p { margin: 0 0 6px; }
+.modal__desc:empty, .modal__specs:empty { display: none; }
 .modal__note { font-size: 13px; color: var(--muted); margin-top: auto; padding-top: 16px; }
 .modal__actions { display: grid; gap: 10px; margin-top: 12px; }
 .modal__close { position: absolute; right: 14px; top: 14px; z-index: 2; width: 44px; height: 44px; border-radius: 50%; background: var(--bg); display: grid; place-items: center; }
