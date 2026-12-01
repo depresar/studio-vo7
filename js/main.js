@@ -15,10 +15,16 @@ const byId = (id) => P.find((p) => p.id === id);
 /* ---------- Мобильное меню ---------- */
 const burger = $(".burger");
 burger?.addEventListener("click", () => {
+  // меню открывается ровно под шапкой (бегущая строка сверху может быть видна или уже уехать)
+  const bottom = $(".header").getBoundingClientRect().bottom;
+  document.documentElement.style.setProperty("--menu-top", `${Math.max(0, bottom)}px`);
   const open = document.body.classList.toggle("menu-open");
   burger.setAttribute("aria-expanded", open);
 });
-$$(".mobile-menu a").forEach((a) => a.addEventListener("click", () => document.body.classList.remove("menu-open")));
+$$(".mobile-menu a").forEach((a) => a.addEventListener("click", () => {
+  document.body.classList.remove("menu-open");
+  burger?.setAttribute("aria-expanded", false);
+}));
 
 /* ---------- Карточка товара (HTML) ---------- */
 const cardHTML = (p) => `
