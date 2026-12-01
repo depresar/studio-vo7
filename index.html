@@ -11,7 +11,7 @@
   <link rel="icon" href="img/logo-mark.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=IBM+Plex+Mono:wght@500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Tenor+Sans&family=Marck+Script&family=IBM+Plex+Mono:wght@500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -25,25 +25,25 @@
 
 <header class="header">
   <div class="header__inner">
+    <a href="index.html" class="logo" aria-label="Studio VO7 — на главную"><img src="img/logo-mark.png" alt="" width="34" height="34">Studio VO7</a>
     <nav class="nav" aria-label="Основное меню">
       <a href="catalog.html">Каталог</a>
+      <a href="#about">О студии</a>
       <a href="#mk">Мастер-классы</a>
-      <a href="#about">Обо мне</a>
       <a href="#faq">Покупателям</a>
+      <a href="#contacts">Контакты</a>
     </nav>
-    <a href="index.html" class="logo" aria-label="Studio VO7 — на главную"><img src="img/logo-mark.png" alt="" width="36" height="36"><span>Studio VO7</span></a>
     <div class="header__right">
-      <a href="#contacts" class="hide-md">Контакты</a>
       <a href="tel:+79262315388" class="hide-md">+7 926 231-53-88</a>
-      <a href="https://wa.me/79262315388" target="_blank" rel="noopener" class="link">Написать</a>
+      <a href="https://wa.me/79262315388" target="_blank" rel="noopener" class="link-u">Написать</a>
       <button class="burger" aria-label="Меню" aria-expanded="false"><span></span></button>
     </div>
   </div>
 </header>
 <div class="mobile-menu">
   <a href="catalog.html">Каталог</a>
+  <a href="#about">О студии</a>
   <a href="#mk">Мастер-классы</a>
-  <a href="#about">Обо мне</a>
   <a href="#faq">Покупателям</a>
   <a href="#contacts">Контакты</a>
   <span class="label">Жуковский, ул. Гудкова, д. 20</span>
@@ -54,187 +54,167 @@
 <main>
   <!-- 1. Первый экран -->
   <section class="hero">
-    <div class="hero__text">
-      <span class="label hero__top">Керамика ручной работы · Жуковский</span>
-      <div>
-        <span class="label" style="display:block;margin-bottom:14px">Studio VO7</span>
-        <h1 class="h1">Керамика, сделанная руками — <span class="soft">для дома, интерьера и&nbsp;души</span></h1>
-        <p class="text">Посуда, предметы интерьера и раковины в&nbsp;единственном экземпляре. А ещё — мастер-классы, где вы слепите своё.</p>
-        <div class="hero__links">
-          <a href="catalog.html" class="link">Смотреть каталог</a>
-          <a href="#mk" class="link">Записаться на мастер-класс</a>
-        </div>
-      </div>
-    </div>
-    <div class="hero__img hero__img--main">
-      <img src="img/olga-shelves.webp" alt="Ольга в студии на фоне полок с керамикой" fetchpriority="high">
-      <div class="hero__cap"><b>Ольга, автор изделий</b><span>Studio VO7</span></div>
-    </div>
-    <button class="hero__img hero__img--product" data-product="940804083872" aria-label="Ваза «Кувшин» — подробнее">
-      <img src="img/products/940804083872.webp" alt="Ваза «Кувшин»">
-      <div class="hero__cap"><b>Ваза «Кувшин»</b><span>15 000 ₽</span></div>
-    </button>
-  </section>
-
-  <!-- 2. Изделия -->
-  <section class="screen" id="catalog">
-    <div class="screen__head">
-      <div>
-        <span class="label">Каталог</span>
-        <h2 class="h2">Изделия <span class="soft">в наличии</span></h2>
-      </div>
-      <div class="tabs" data-slider-tabs></div>
-    </div>
-    <div class="slider" data-slider>
-      <div class="track" data-track></div>
-      <div class="slider__foot">
-        <div class="progress"><i></i></div>
-        <div class="arrows">
-          <button class="arrow" data-prev aria-label="Назад"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 5l-7 7 7 7"/></svg></button>
-          <button class="arrow" data-next aria-label="Вперёд"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5l7 7-7 7"/></svg></button>
-        </div>
-        <a href="catalog.html" class="link">Весь каталог</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- 3. Направления -->
-  <section class="screen">
-    <div class="dirs">
-      <div class="dirs__intro">
-        <div>
-          <span class="label">Направления</span>
-          <h2 class="h2">Три направления <span class="soft">одной студии</span></h2>
-          <p class="text hide-sm">Каждая вещь лепится вручную из шамота или полуфарфора и покрывается авторскими глазурями.</p>
-        </div>
-        <a href="catalog.html" class="link">Смотреть каталог</a>
-      </div>
-      <a href="catalog.html?cat=rakoviny" class="dir">
-        <div class="dir__img"><img src="img/products/377644977022.webp" alt="Раковина «Лофт»" loading="lazy"></div>
-        <div class="dir__name"><span>Раковины</span><span>от 80 000 ₽</span></div>
-      </a>
-      <a href="catalog.html?cat=posuda" class="dir">
-        <div class="dir__img"><img src="img/products/525471408952.webp" alt="Блюдо «Бриз»" loading="lazy"></div>
-        <div class="dir__name"><span>Посуда</span><span>от 8 000 ₽</span></div>
-      </a>
-      <a href="catalog.html?cat=interior" class="dir">
-        <div class="dir__img"><img src="img/products/402416667982.webp" alt="Ваза «Кобальт»" loading="lazy"></div>
-        <div class="dir__name"><span>Интерьерная керамика</span><span>от 8 000 ₽</span></div>
+    <div class="hero__stage">
+      <h1 class="wordmark" aria-label="Studio VO7 — керамика ручной работы"><span>STUDIO</span> <span>VO7</span></h1>
+      <div class="hero__photo"><img src="img/olga-shelves.webp" alt="Ольга в студии на фоне полок с керамикой" fetchpriority="high"></div>
+      <div class="wordmark wordmark--stroke" aria-hidden="true"><span>STUDIO</span> <span>VO7</span></div>
+      <a href="catalog.html" class="hero__go">
+        <span class="script">в каталог</span>
+        <svg viewBox="0 0 70 30" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 22c14-14 30-16 44-10 6 3 10 6 20 4M58 9l8 7-9 5"/></svg>
       </a>
     </div>
-  </section>
-
-  <!-- 4. Раковины -->
-  <section class="split split--spot">
-    <div class="split__media"><img src="img/sink-shell.webp" alt="Керамическая раковина ручной работы" loading="lazy"></div>
-    <div class="split__body split__body--bg">
-      <div class="spot" data-spot>
-        <span class="label">Раковины ручной работы · <span data-spot-count></span></span>
-        <div class="spot__img"><img src="" alt="" data-spot-img></div>
-        <div class="spot__nav">
-          <button class="arrow" data-spot-prev aria-label="Предыдущая"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 5l-7 7 7 7"/></svg></button>
-          <button class="arrow" data-spot-next aria-label="Следующая"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5l7 7-7 7"/></svg></button>
-        </div>
-        <div class="spot__name" data-spot-name></div>
-        <div class="spot__meta" data-spot-meta></div>
-        <div class="spot__price" data-spot-price></div>
-        <button class="btn btn--fill" data-spot-more>Подробнее</button>
-      </div>
+    <div class="hero__row">
+      <span>Керамика ручной работы<br>посуда · интерьер · раковины</span>
+      <a href="#mk">Мастер-классы по лепке ↓</a>
+      <span>Жуковский<br>ул. Гудкова, д. 20</span>
     </div>
   </section>
 
-  <!-- 5. Обо мне -->
-  <section class="split" id="about">
-    <div class="split__media split__media--sm"><img src="img/olga-portrait.webp" alt="Ольга — мастер керамики Studio VO7" loading="lazy" style="object-position:50% 20%"></div>
-    <div class="split__body">
-      <span class="label">Обо мне</span>
-      <h2 class="h2">Привет! Меня зовут Ольга, <span class="soft">я создаю уникальную керамику ручной работы</span></h2>
-      <p class="text">Каждое изделие — это частичка вдохновения, тепла и внимания к деталям.</p>
-      <ul class="about-list">
+  <!-- 2. Знакомьтесь -->
+  <section class="meet" id="about">
+    <div class="meet__photo"><img src="img/olga-portrait.webp" alt="Ольга — мастер керамики Studio VO7" loading="lazy"></div>
+    <div class="meet__body">
+      <div class="meet__title">
+        <span class="h3">знакомьтесь,</span>
+        <h2 class="h2">Ольга и Studio VO7</h2>
+      </div>
+      <p class="text">Привет! Меня зовут Ольга, я создаю уникальную керамику ручной работы. Каждое изделие — это частичка вдохновения, тепла и внимания к деталям.</p>
+      <ul class="meet__list">
         <li><b>01</b><span>Эксклюзивные раковины — функциональные и эстетичные</span></li>
         <li><b>02</b><span>Декоративные предметы интерьера</span></li>
         <li><b>03</b><span>Посуда с индивидуальным дизайном</span></li>
       </ul>
       <p class="text hide-sm">Работаю с натуральными материалами, учитываю пожелания заказчика и создаю вещи, которые наполняют пространство уютом. Готова воплотить ваши идеи в жизнь!</p>
-      <a href="#contacts" class="link">Давайте творить вместе</a>
+      <a href="#contacts" class="more more--long"><span>Давайте творить вместе</span><span class="more__line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M4 4l8 8-8 8"/></svg></span></a>
     </div>
   </section>
 
-  <!-- 6. Мастер-классы -->
-  <section class="split split--rev" id="mk">
-    <div class="split__media mk-media">
-      <video class="is-on" data-mk-media="0" src="video/mk-cup.mp4" poster="video/mk-cup.webp" muted loop playsinline preload="metadata"></video>
-      <img data-mk-media="1" src="img/mk-rolling.webp" alt="Ольга помогает раскатать пласт глины на мастер-классе" loading="lazy">
-      <video data-mk-media="2" src="video/mk-tile.mp4" poster="video/mk-tile.webp" muted loop playsinline preload="none"></video>
-    </div>
-    <div class="split__body split__body--bg">
-      <span class="label hide-sm">Мастер-классы · Жуковский</span>
-      <h2 class="h2">Слепите своё <span class="soft hide-sm-inline">— материалы и обжиг включены</span></h2>
-      <div class="tabs" role="tablist">
-        <button class="tab is-active" data-mk="0">Первое знакомство</button>
-        <button class="tab" data-mk="1">Полное погружение</button>
-        <button class="tab" data-mk="2">Ваше мероприятие</button>
+  <!-- 3. Изделия -->
+  <section class="screen best" id="catalog">
+    <div class="best__side script">сделано руками · с любовью</div>
+    <div class="best__inner">
+      <div class="center-title">
+        <h2 class="h2">Изделия</h2>
+        <div class="tabs" data-slider-tabs></div>
       </div>
-
-      <div class="mk-panel is-on" data-mk-panel="0">
-        <div class="mk-price">4 000 ₽ <small>за человека</small></div>
-        <div class="facts"><span>3 часа</span><span>До 6 человек</span></div>
-        <ul class="dots">
-          <li>Лепим чашку, тарелку с оттиском растений, салатник, подсвечник и т.п., расписываем ангобами</li>
-          <li>Дату и время анонсирую в соцсетях — или свяжитесь со мной, и я всё расскажу</li>
-        </ul>
-        <div><a class="btn btn--fill" data-mk-book="Первое знакомство">Записаться</a></div>
+      <div class="slider" data-slider>
+        <div class="track" data-track></div>
+        <div class="slider__foot">
+          <div class="progress"><i></i></div>
+          <div class="arrows">
+            <button class="arrow" data-prev aria-label="Назад"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <button class="arrow" data-next aria-label="Вперёд"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M9 5l7 7-7 7"/></svg></button>
+          </div>
+          <a href="catalog.html" class="more"><span>Весь каталог</span><span class="more__line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M4 4l8 8-8 8"/></svg></span></a>
+        </div>
       </div>
-      <div class="mk-panel" data-mk-panel="1">
-        <div class="mk-price">5 500 ₽ <small>в группе · 8 000 ₽ индивидуально</small></div>
-        <div class="facts"><span>6 часов</span><span>2–3 человека или 1:1</span></div>
-        <ul class="dots">
-          <li>Лепим более сложные формы: ваза, светильник — можете предложить свои идеи</li>
-          <li>О дате и времени договариваемся индивидуально — просто позвоните или напишите</li>
-        </ul>
-        <div><a class="btn btn--fill" data-mk-book="Полное погружение">Записаться</a></div>
-      </div>
-      <div class="mk-panel" data-mk-panel="2">
-        <div class="mk-price">Индивидуально</div>
-        <div class="facts"><span>День рождения</span><span>Встреча друзей</span><span>Корпоратив</span></div>
-        <ul class="dots">
-          <li>Собираете компанию, и мы вместе решаем, как интересно и весело провести время в студии: лепим, пьём чай, закусываем…</li>
-          <li>Цена зависит от количества людей, ваших пожеланий и продолжительности</li>
-        </ul>
-        <div><a class="btn btn--fill" data-mk-book="Ваше мероприятие">Обсудить</a></div>
-      </div>
-
-      <div class="place hide-sm">Жуковский, ул. Гудкова, д. 20 · материалы и обжиг входят в стоимость</div>
     </div>
   </section>
 
-  <!-- 7. FAQ -->
+  <!-- 4. Направления -->
+  <section class="feature">
+    <div class="feature__body">
+      <span class="feature__num">01 / 03</span>
+      <h2 class="h2">Раковины</h2>
+      <p class="text">Авторские раковины из каменной массы — арт-объект для ванной комнаты. Устанавливаются на столешницу, отверстие под стандартный выпуск. Можно заказать по вашим размерам и в нужных оттенках.</p>
+      <div class="thumbs">
+          <button class="thumb" data-product="770340358702"><div class="thumb__img"><img src="img/products/770340358702.webp" alt="Раковина «Морская»" loading="lazy"></div><span>80 000 ₽</span></button>
+          <button class="thumb" data-product="178527126972"><div class="thumb__img"><img src="img/products/178527126972.webp" alt="Раковина «Устрица»" loading="lazy"></div><span>150 000 ₽</span></button>
+          <button class="thumb" data-product="377644977022"><div class="thumb__img"><img src="img/products/377644977022.webp" alt="Раковина «Лофт»" loading="lazy"></div><span>80 000 ₽</span></button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:16px"><span class="label">от 80 000 ₽</span><a href="catalog.html?cat=rakoviny" class="more"><span>Смотреть</span><span class="more__line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M4 4l8 8-8 8"/></svg></span></a></div>
+    </div>
+    <div class="feature__media"><img src="img/sink-shell.webp" alt="Керамическая раковина с перламутровой глазурью" loading="lazy"></div>
+  </section>
+
+  <section class="feature feature--rev">
+    <div class="feature__body">
+      <span class="feature__num">02 / 03</span>
+      <h2 class="h2">Посуда</h2>
+      <p class="text">Блюда под фрукты, салатники и посуда с индивидуальным дизайном. Шамот и глазури, каждое изделие — в единственном экземпляре.</p>
+      <div class="thumbs">
+          <button class="thumb" data-product="456427391522"><div class="thumb__img"><img src="img/products/456427391522.webp" alt="Блюдо под фрукты «Викин секрет»" loading="lazy"></div><span>8 000 ₽</span></button>
+          <button class="thumb" data-product="525471408952"><div class="thumb__img"><img src="img/products/525471408952.webp" alt="Блюдо под фрукты «Бриз»" loading="lazy"></div><span>8 000 ₽</span></button>
+          <button class="thumb" data-product="716129327192"><div class="thumb__img"><img src="img/products/716129327192.webp" alt="Блюдо под фрукты «Морской бриз»" loading="lazy"></div><span>15 000 ₽</span></button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:16px"><span class="label">от 8 000 ₽</span><a href="catalog.html?cat=posuda" class="more"><span>Смотреть</span><span class="more__line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M4 4l8 8-8 8"/></svg></span></a></div>
+    </div>
+    <div class="feature__media"><img src="img/bowl-spatter.webp" alt="Салатник с авторской росписью глазурями" loading="lazy"></div>
+  </section>
+
+  <section class="feature">
+    <div class="feature__body">
+      <span class="feature__num">03 / 03</span>
+      <h2 class="h2">Интерьерная керамика</h2>
+      <p class="text">Вазы, подсвечники и декоративные предметы — из шамота и полуфарфора, в технике пласта, с ангобами и подглазурной росписью.</p>
+      <div class="thumbs">
+          <button class="thumb" data-product="402416667982"><div class="thumb__img"><img src="img/products/402416667982.webp" alt="Ваза «Кобальт»" loading="lazy"></div><span>12 000 ₽</span></button>
+          <button class="thumb" data-product="206929686572"><div class="thumb__img"><img src="img/products/206929686572.webp" alt="Ваза «Бамбук»" loading="lazy"></div><span>20 000 ₽</span></button>
+          <button class="thumb" data-product="541206270982"><div class="thumb__img"><img src="img/products/541206270982.webp" alt="Подсвечник «Лотос»" loading="lazy"></div><span>25 000 ₽</span></button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:16px"><span class="label">от 8 000 ₽</span><a href="catalog.html?cat=interior" class="more"><span>Смотреть</span><span class="more__line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M4 4l8 8-8 8"/></svg></span></a></div>
+    </div>
+    <div class="feature__media"><img src="img/vase-strawberry.webp" alt="Ваза в форме клубники" loading="lazy"></div>
+  </section>
+
+  <!-- 5. Мастер-классы -->
+  <section class="screen" id="mk">
+    <div class="mk-head">
+      <div>
+        <span class="label">Мастер-классы · Жуковский, ул. Гудкова, 20</span>
+        <h2 class="h2" style="margin-top:8px">Слепите <span class="soft">своё</span></h2>
+      </div>
+      <p class="text">Все материалы и обжиг изделий входят в стоимость. Готовые работы можно забрать после обжига.</p>
+    </div>
+    <div class="mk-grid">
+      <article class="mk">
+        <div class="mk__title"><b>01/</b><h3 class="h3">Первое знакомство</h3></div>
+        <div class="mk__media"><video src="video/mk-cup.mp4" poster="video/mk-cup.webp" muted loop playsinline preload="metadata" data-autoplay></video></div>
+        <div class="mk__price">4 000 ₽ <small>3 часа · до 6 человек</small></div>
+        <p class="mk__desc">Лепим чашку, тарелку с оттиском растений, салатник или подсвечник и расписываем ангобами.</p>
+        <a class="btn btn--soft" data-mk-book="Первое знакомство">Записаться</a>
+      </article>
+      <article class="mk">
+        <div class="mk__title"><b>02/</b><h3 class="h3">Полное погружение</h3></div>
+        <div class="mk__media"><img src="img/mk-rolling.webp" alt="Ольга помогает раскатать пласт глины" loading="lazy"></div>
+        <div class="mk__price">5 500 ₽ <small>6 часов · 8 000 ₽ — 1:1</small></div>
+        <p class="mk__desc">Сложные формы — ваза, светильник или ваша идея. Группа 2–3 человека или индивидуально.</p>
+        <a class="btn btn--soft" data-mk-book="Полное погружение">Записаться</a>
+      </article>
+      <article class="mk">
+        <div class="mk__title"><b>03/</b><h3 class="h3">Ваше мероприятие</h3></div>
+        <div class="mk__media"><video src="video/mk-tile.mp4" poster="video/mk-tile.webp" muted loop playsinline preload="metadata" data-autoplay></video></div>
+        <div class="mk__price">По запросу <small>ДР · друзья · корпоратив</small></div>
+        <p class="mk__desc">Собираете компанию — лепим, пьём чай, расписываем. Цена зависит от числа гостей и длительности.</p>
+        <a class="btn btn--soft" data-mk-book="Ваше мероприятие">Обсудить</a>
+      </article>
+    </div>
+  </section>
+
+  <!-- 6. Покупателям -->
   <section class="screen" id="faq">
     <div class="faq">
       <div class="faq__intro">
         <span class="label">Покупателям</span>
         <h2 class="h2">Оплата <span class="soft">и доставка</span></h2>
         <p class="text">Не нашли ответ? Напишите в Telegram или WhatsApp — отвечаю лично.</p>
-        <a href="https://t.me/+79262315388" target="_blank" rel="noopener" class="link">Задать вопрос</a>
+        <a href="https://t.me/+79262315388" class="more" target="_blank" rel="noopener"><span>Задать вопрос</span><span class="more__line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M4 4l8 8-8 8"/></svg></span></a>
       </div>
       <div class="acc">
         <details name="faq" open>
-          <summary>Как сделать заказ?</summary>
+          <summary><b>01</b><span>Как сделать заказ</span></summary>
           <div class="acc__body">
-            <p>1. Выберите изделие в <a href="catalog.html">каталоге</a> и нажмите «Заказать».</p>
-            <p>2. Напишите мне в Telegram или WhatsApp — уточним детали, наличие и сроки.</p>
-            <p>3. Оплатите заказ и получите его доставкой.</p>
+            <p>Выберите изделие в <a href="catalog.html">каталоге</a> и нажмите «Заказать» → напишите мне в Telegram или WhatsApp, уточним детали и сроки → оплата и доставка.</p>
           </div>
         </details>
         <details name="faq">
-          <summary>Оплата</summary>
+          <summary><b>02</b><span>Оплата</span></summary>
           <div class="acc__body">
-            <p>Принимаю оплату банковскими картами Visa, MasterCard и МИР.</p>
-            <p>Оплата наличными и курьеру, к сожалению, недоступна.</p>
+            <p>Банковские карты Visa, MasterCard и МИР. Оплата наличными и курьеру, к сожалению, недоступна.</p>
           </div>
         </details>
         <details name="faq">
-          <summary>Доставка</summary>
+          <summary><b>03</b><span>Доставка</span></summary>
           <div class="acc__body acc__body--2">
             <div>
               <h4>По России</h4>
@@ -242,14 +222,14 @@
             </div>
             <div>
               <h4>За границу</h4>
-              <p>Почтой России в любую страну, куда она доставляет. Сроки и стоимость — индивидуально.</p>
+              <p>Почтой России, сроки и стоимость индивидуально.</p>
               <h4>Сроки</h4>
-              <p>Обработка заказов 10:00–19:00 МСК, отправка в течение 2–3 рабочих дней.</p>
+              <p>Обработка 10:00–19:00 МСК, отправка за 2–3 рабочих дня.</p>
             </div>
           </div>
         </details>
         <details name="faq">
-          <summary>Изделие на заказ</summary>
+          <summary><b>04</b><span>Изделие на заказ</span></summary>
           <div class="acc__body">
             <p>Раковины, посуду и предметы интерьера можно заказать по вашим размерам и в нужных оттенках. Срок изготовления — от 2 месяцев.</p>
           </div>
@@ -258,11 +238,23 @@
     </div>
   </section>
 
+  <!-- 7. Телеграм -->
+  <section class="tg">
+    <p class="tg__word tg__word--1">ТЕЛЕ</p>
+    <a href="https://t.me/studio_vo7" target="_blank" rel="noopener" class="tg__img tg__img--a"><img src="img/products/447515385852.webp" alt="Домик-подсвечник «Мексика»" loading="lazy"></a>
+    <div class="tg__text">
+      <span class="script">подписывайтесь</span>
+      <p class="text">Новые изделия, даты мастер-классов и жизнь мастерской — в Telegram-канале студии.</p>
+      <a href="https://t.me/studio_vo7" class="more" target="_blank" rel="noopener"><span>@studio_vo7</span><span class="more__line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M4 4l8 8-8 8"/></svg></span></a>
+    </div>
+    <a href="https://t.me/studio_vo7" target="_blank" rel="noopener" class="tg__img tg__img--b"><img src="img/products/893139244972.webp" alt="«Гиацинт»" loading="lazy"></a>
+    <p class="tg__word tg__word--2">ГРАМ</p>
+  </section>
+
   <!-- 8. Контакты -->
   <section class="contact" id="contacts">
     <div class="contact__grid">
-      <div class="split__media"><img src="img/olga-studio.webp" alt="Ольга в мастерской" loading="lazy" style="object-position:50% 30%"></div>
-      <div class="split__body">
+      <div class="contact__body">
         <span class="label">Контакты</span>
         <h2 class="h2">Давайте творить <span class="soft">вместе</span></h2>
         <div class="contact__rows">
@@ -275,12 +267,13 @@
           <a href="https://t.me/+79262315388" target="_blank" rel="noopener" class="btn btn--line">Telegram</a>
         </div>
       </div>
+      <div class="contact__photo"><img src="img/olga-studio.webp" alt="Ольга в мастерской" loading="lazy"></div>
     </div>
     <footer class="footer">
       <nav>
         <a href="catalog.html">Каталог</a>
         <a href="#mk">Мастер-классы</a>
-        <a href="#about">Обо мне</a>
+        <a href="#about">О студии</a>
         <a href="#faq">Оплата и доставка</a>
         <a href="#" class="u">Политика конфиденциальности</a>
       </nav>

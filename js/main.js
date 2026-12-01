@@ -95,52 +95,19 @@ if (slider) {
   render();
 }
 
-/* ---------- Витрина раковин ---------- */
-const spot = $("[data-spot]");
-if (spot) {
-  const list = P.filter((p) => p.category === "rakoviny");
-  let i = 0;
-  const show = () => {
-    const p = list[i];
-    const img = $("[data-spot-img]", spot);
-    img.style.opacity = 0;
-    setTimeout(() => { img.src = p.image; img.alt = p.name; img.style.opacity = 1; }, 150);
-    $("[data-spot-name]", spot).textContent = p.name;
-    $("[data-spot-meta]", spot).textContent = (p.specs || []).filter((s) => !/ручная работа/i.test(s)).join(" · ");
-    $("[data-spot-price]", spot).textContent = price(p) + (p.badge ? ` · ${p.badge.toLowerCase()}` : "");
-    $("[data-spot-count]", spot).textContent = `${i + 1} / ${list.length}`;
-    $("[data-spot-more]", spot).dataset.product = p.id;
-  };
-  $("[data-spot-prev]", spot).addEventListener("click", () => { i = (i - 1 + list.length) % list.length; show(); });
-  $("[data-spot-next]", spot).addEventListener("click", () => { i = (i + 1) % list.length; show(); });
-  if (list.length) show();
-}
+/* ---------- Видео: играют, только когда видны ---------- */
+const vio = new IntersectionObserver((entries) => entries.forEach((e) => {
+  const v = e.target;
+  if (e.isIntersecting) { v.preload = "auto"; v.play().catch(() => {}); } else v.pause();
+}), { threshold: 0.3 });
+$$("video[data-autoplay]").forEach((v) => vio.observe(v));
 
-/* ---------- Мастер-классы: вкладки + видео ---------- */
-const mk = $("#mk");
-if (mk) {
-  const media = $$("[data-mk-media]", mk);
-  const play = () => media.forEach((m) => {
-    if (m.tagName !== "VIDEO") return;
-    if (m.classList.contains("is-on") && mkVisible) { m.preload = "auto"; m.play().catch(() => {}); } else m.pause();
-  });
-  let mkVisible = false;
-  new IntersectionObserver(([e]) => { mkVisible = e.isIntersecting; play(); }, { threshold: 0.25 }).observe(mk);
-  $$("[data-mk]", mk).forEach((tab) =>
-    tab.addEventListener("click", () => {
-      const n = tab.dataset.mk;
-      $$("[data-mk]", mk).forEach((t) => t.classList.toggle("is-active", t === tab));
-      $$("[data-mk-panel]", mk).forEach((p) => p.classList.toggle("is-on", p.dataset.mkPanel === n));
-      media.forEach((m) => m.classList.toggle("is-on", m.dataset.mkMedia === n));
-      play();
-    })
-  );
-  $$("[data-mk-book]", mk).forEach((b) => {
-    b.href = waLink(`Здравствуйте! Хочу записаться на мастер-класс «${b.dataset.mkBook}».`);
-    b.target = "_blank";
-    b.rel = "noopener";
-  });
-}
+/* ---------- Запись на мастер-класс ---------- */
+$$("[data-mk-book]").forEach((b) => {
+  b.href = waLink(`Здравствуйте! Хочу записаться на мастер-класс «${b.dataset.mkBook}».`);
+  b.target = "_blank";
+  b.rel = "noopener";
+});
 
 /* ---------- Страница каталога ---------- */
 const grid = $("[data-catalog]");
@@ -150,7 +117,7 @@ if (grid) {
   if (cat !== "all" && !C[cat]) cat = "all";
   const count = (c) => (c === "all" ? P.length : P.filter((p) => p.category === c).length);
   tabs.innerHTML = [["all", "Все"], ...Object.entries(C)]
-    .map(([k, v]) => `<button class="tab" data-cat="${k}">${v} <span class="label">${count(k)}</span></button>`)
+    .map(([k, v]) => `<button class="tab" data-cat="${k}">${v} · ${count(k)}</button>`)
     .join("");
   const render = () => {
     $$(".tab", tabs).forEach((t) => t.classList.toggle("is-active", t.dataset.cat === cat));
