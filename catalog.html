@@ -7,147 +7,94 @@
   <meta name="description" content="Посуда для дома, интерьерная керамика и раковины ручной работы. Мастер-классы по керамике в Жуковском.">
   <meta property="og:title" content="Studio VO7 — керамика ручной работы">
   <meta property="og:description" content="Посуда, интерьерная керамика, раковины ручной работы и мастер-классы в Жуковском.">
-  <meta property="og:image" content="img/sink-shell.webp">
+  <meta property="og:image" content="img/olga-shelves.webp">
   <link rel="icon" href="img/logo-mark.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Manrope:wght@400;500;600;700&display=swap&subset=cyrillic" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=IBM+Plex+Mono:wght@500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-<!-- ===== Шапка ===== -->
+<div class="bar" aria-hidden="true">
+  <div class="bar__track">
+    <span>Керамика ручной работы</span><span>Доставка СДЭК по России</span><span>Отправка за границу Почтой России</span><span>Мастер-классы в Жуковском</span><span>Раковины на заказ по вашим размерам</span>
+    <span>Керамика ручной работы</span><span>Доставка СДЭК по России</span><span>Отправка за границу Почтой России</span><span>Мастер-классы в Жуковском</span><span>Раковины на заказ по вашим размерам</span>
+  </div>
+</div>
+
 <header class="header">
-  <div class="container header__inner">
-    <a href="index.html" class="logo" aria-label="Studio VO7 — на главную">
-      <img src="img/logo-mark.png" alt="" width="46" height="46">
-      <span>Studio_VO7<small>Керамика ручной работы</small></span>
-    </a>
+  <div class="header__inner">
     <nav class="nav" aria-label="Основное меню">
       <a href="catalog.html" class="is-active">Каталог</a>
-      <a href="index.html#about">Обо мне</a>
       <a href="index.html#mk">Мастер-классы</a>
+      <a href="index.html#about">Обо мне</a>
       <a href="index.html#faq">Покупателям</a>
-      <a href="index.html#contacts">Контакты</a>
     </nav>
-    <a href="index.html#mk" class="btn btn--dark header__cta">Записаться</a>
-    <button class="burger" aria-label="Меню" aria-expanded="false"><span></span></button>
+    <a href="index.html" class="logo" aria-label="Studio VO7 — на главную"><img src="img/logo-mark.png" alt="" width="36" height="36"><span>Studio VO7</span></a>
+    <div class="header__right">
+      <a href="index.html#contacts" class="hide-md">Контакты</a>
+      <a href="tel:+79262315388" class="hide-md">+7 926 231-53-88</a>
+      <a href="https://wa.me/79262315388" target="_blank" rel="noopener" class="link">Написать</a>
+      <button class="burger" aria-label="Меню" aria-expanded="false"><span></span></button>
+    </div>
   </div>
 </header>
 <div class="mobile-menu">
   <a href="catalog.html">Каталог</a>
-  <a href="index.html#about">Обо мне</a>
   <a href="index.html#mk">Мастер-классы</a>
+  <a href="index.html#about">Обо мне</a>
   <a href="index.html#faq">Покупателям</a>
   <a href="index.html#contacts">Контакты</a>
-  <a href="index.html#mk" class="btn btn--dark">Записаться на мастер-класс</a>
+  <span class="label">Жуковский, ул. Гудкова, д. 20</span>
+  <a href="tel:+79262315388">+7 926 231-53-88</a>
+  <a href="https://wa.me/79262315388" target="_blank" rel="noopener" class="btn btn--fill">Написать в WhatsApp</a>
 </div>
 
 <main>
-  <section class="page-hero">
-    <div class="container reveal">
-      <span class="eyebrow">Каталог</span>
-      <h1 class="h1" style="margin-top:22px">Керамика <em>ручной работы</em></h1>
-      <p class="lead">Посуда для дома, интерьерная керамика и раковины. Нажмите на изделие, чтобы узнать подробности и заказать в мессенджере.</p>
+  <div class="cat-head">
+    <div>
+      <span class="label">Каталог · ручная работа</span>
+      <h1 class="h1">Керамика <span class="soft">Studio VO7</span></h1>
     </div>
-  </section>
-
-  <section class="container" style="padding-bottom:var(--section)">
-    <div class="filters" role="tablist" aria-label="Категории"></div>
-    <div class="products"></div>
-  </section>
-
-  <section class="container" style="padding-bottom:var(--section)">
-    <div class="cta reveal">
-      <div class="cta__circle"></div>
-      <div class="cta__grid">
-        <div>
-          <span class="eyebrow" style="color:rgba(246,241,234,.6)">Под заказ</span>
-          <h2 class="h2" style="margin-top:18px">Не нашли <em>своё</em>?</h2>
-          <p class="lead">Сделаю изделие по вашим размерам, цветам и идеям — раковину, сервиз или предмет интерьера.</p>
-        </div>
-        <div class="cta__links">
-          <a href="https://t.me/+79262315388" target="_blank" rel="noopener" class="btn btn--accent">Написать в Telegram
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          <a href="https://wa.me/79262315388" target="_blank" rel="noopener" class="btn btn--light">Написать в WhatsApp
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        </div>
-      </div>
-    </div>
-  </section>
+    <div class="tabs" data-catalog-tabs></div>
+  </div>
+  <div class="cat-grid" data-catalog></div>
+  <footer class="footer">
+    <nav>
+      <a href="catalog.html">Каталог</a>
+      <a href="index.html#mk">Мастер-классы</a>
+      <a href="index.html#about">Обо мне</a>
+      <a href="index.html#faq">Оплата и доставка</a>
+      <a href="index.html#contacts">Контакты</a>
+      <a href="#" class="u">Политика конфиденциальности</a>
+    </nav>
+    <span>© 2026 Studio VO7 · ИП Васильева Ольга Вячеславовна</span>
+  </footer>
 </main>
 
 <div class="modal" role="dialog" aria-modal="true" aria-label="Товар">
   <div class="modal__backdrop" data-close></div>
   <div class="modal__box">
-    <button class="modal__close" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <button class="modal__close" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <div class="modal__img"><img src="" alt=""></div>
     <div class="modal__body">
-      <div class="product__cat"></div>
-      <h2 class="h3"></h2>
-      <div class="modal__price"></div>
+      <span class="label" data-m-cat></span>
+      <h2 class="h3" data-m-name></h2>
+      <div class="modal__price" data-m-price></div>
       <ul class="modal__specs"></ul>
       <div class="modal__desc"></div>
       <div class="modal__actions">
-        <a data-wa class="btn btn--dark" target="_blank" rel="noopener">Заказать в WhatsApp</a>
-        <a data-tg class="btn btn--ghost" target="_blank" rel="noopener">Написать в Telegram</a>
+        <a data-wa class="btn btn--fill" target="_blank" rel="noopener">Заказать в WhatsApp</a>
+        <a data-tg class="btn btn--line" target="_blank" rel="noopener">Написать в Telegram</a>
       </div>
-      <p class="modal__note">Все изделия ручной работы — оттенок и форма могут немного отличаться от фото. Доставка СДЭК по России и Почтой России за границу.</p>
     </div>
   </div>
 </div>
 
-
-<!-- ===== Подвал ===== -->
-<footer class="footer">
-  <div class="container">
-    <div class="footer__grid">
-      <div class="footer__about">
-        <a href="index.html" class="logo"><img src="img/logo-mark.png" alt="" width="46" height="46"><span>Studio_VO7<small>Керамика ручной работы</small></span></a>
-        <p>Жуковский, ул. Гудкова, д. 20</p>
-      </div>
-      <div>
-        <h5>Меню</h5>
-        <ul>
-          <li><a href="catalog.html">Каталог</a></li>
-          <li><a href="index.html#mk">Мастер-классы</a></li>
-          <li><a href="index.html#about">Обо мне</a></li>
-          <li><a href="index.html#faq">Оплата и доставка</a></li>
-        </ul>
-      </div>
-      <div>
-        <h5>Каталог</h5>
-        <ul>
-          <li><a href="catalog.html?cat=interior">Интерьерная керамика</a></li>
-          <li><a href="catalog.html?cat=posuda">Посуда</a></li>
-          <li><a href="catalog.html?cat=rakoviny">Раковины</a></li>
-        </ul>
-      </div>
-      <div>
-        <h5>Для связи</h5>
-        <div class="socials">
-          <a href="https://t.me/studio_vo7" target="_blank" rel="noopener" aria-label="Telegram"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.4 3.6 2.9 10.8c-1.3.5-1.2 1.3-.2 1.6l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.4-1.5zM9 13.5l8.8-5.5c.4-.3.8-.1.5.2l-7.3 6.6-.3 3.2L9 13.5z"/></svg></a>
-          <a href="https://vk.com/studio_vo7" target="_blank" rel="noopener" aria-label="ВКонтакте"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 18c-6 0-9.5-4.1-9.6-11h3c.1 5 2.4 7.2 4.1 7.6V7h2.9v4.3c1.7-.2 3.5-2.1 4.1-4.3h2.8c-.5 2.6-2.4 4.5-3.7 5.3 1.3.6 3.5 2.3 4.3 5.3h-3.1c-.7-2.1-2.3-3.7-4.4-3.9V18H13z"/></svg></a>
-          <a href="https://wa.me/79262315388" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg></a>
-          <a href="https://www.instagram.com/studio_vo7/" target="_blank" rel="noopener" aria-label="Instagram*"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/></svg></a>
-        </div>
-        <p class="footnote">* Instagram принадлежит компании Meta, признанной экстремистской и запрещённой на территории РФ</p>
-      </div>
-    </div>
-    <div class="footer__bottom">
-      <span>© 2026 Studio_VO7 · ИП Васильева Ольга Вячеславовна</span>
-      <a href="#">Политика конфиденциальности</a>
-    </div>
-  </div>
-</footer>
-
-<a href="https://wa.me/79262315388" class="fab" target="_blank" rel="noopener" aria-label="Написать в WhatsApp">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.9A8 8 0 1 1 21 12z"/></svg>
-</a>
-
 <div class="cookie" hidden>
-  <span>Сайт использует файлы cookie, чтобы обеспечить вам наилучший сервис.</span>
-  <button class="btn btn--accent">OK</button>
+  <span>Используем cookie, чтобы сайт работал корректно.</span>
+  <button>OK</button>
 </div>
 
 <script src="js/products.js"></script>
