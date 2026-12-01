@@ -159,3 +159,154 @@ cookie?.querySelector("button").addEventListener("click", () => {
   cookie.hidden = true;
   try { localStorage.setItem("cookie-ok", "1"); } catch (e) {}
 });
+
+/* ---------- Форма записи на мастер-класс ---------- */
+const bk = $(".bk");
+if (bk) {
+  const form = $(".bk__form", bk);
+  const done = $(".bk__done", bk);
+  // Условия мастер-классов: цены, лимиты участников, фото
+  const MK = {
+    first: { name: "Первое знакомство", img: "video/mk-cup.webp", min: 1, max: 6, price: () => 4000, hint: "до 6 человек", comment: "Что хотите слепить: чашку, тарелку, подсвечник…" },
+    full:  { name: "Полное погружение", img: "img/mk-rolling.webp", min: 2, max: 3, price: (f) => (f === "solo" ? 8000 : 5500), hint: "в группе 2–3 человека", comment: "Ваша идея: ваза, светильник…" },
+    event: { name: "Ваше мероприятие", img: "video/mk-tile.webp", min: 2, max: 30, price: () => 0, hint: "сколько примерно гостей", comment: "Повод (день рождения, корпоратив), пожелания, нужен ли чай и угощения" },
+  };
+  const byName = Object.fromEntries(Object.entries(MK).map(([k, v]) => [v.name, k]));
+  const peopleOut = $("[data-bk-people]", bk);
+  const minus = $('[data-step="-1"]', bk);
+  const plus = $('[data-step="1"]', bk);
+  const rub = (n) => `${n.toLocaleString("ru-RU")} ₽`;
+  let people = 1;
+
+  const val = (name) => form.elements[name].value;
+  const state = () => {
+    const key = val("mk");
+    const format = key === "full" ? val("format") : "";
+    const m = MK[key];
+    const min = format === "solo" ? 1 : m.min;
+    const max = format === "solo" ? 1 : m.max;
+    return { key, format, m, min, max };
+  };
+
+  const update = () => {
+    const { key, format, m, min, max } = state();
+    people = Math.min(max, Math.max(min, people));
+    peopleOut.textContent = people;
+    minus.disabled = people <= min;
+    plus.disabled = people >= max;
+    $("[data-bk-format]", bk).hidden = key !== "full";
+    $("[data-bk-title]", bk).textContent = m.name;
+    $("[data-bk-img]", bk).src = m.img;
+    $("[data-bk-people-label]", bk).textContent = key === "event" ? "Гостей" : "Участников";
+    $("[data-bk-people-hint]", bk).textContent = format === "solo" ? "индивидуальное занятие" : m.hint;
+    $("[data-bk-comment]", bk).placeholder = m.comment;
+    const price = m.price(format);
+    $("[data-bk-total]", bk).textContent = price
+      ? (people > 1 ? `${rub(price)} × ${people} = ${rub(price * people)}` : rub(price))
+      : "рассчитаем индивидуально";
+  };
+
+  // Маска телефона: +7 (999) 999-99-99
+  const phone = $("[data-bk-phone]", bk);
+  const digits = () => phone.value.replace(/\D/g, "").replace(/^8/, "7");
+  // Если после «+7» человек начинает номер с 8 или 7 (по привычке), считаем это кодом страны
+  phone.addEventListener("beforeinput", (e) => {
+    if (e.data && /^[78]$/.test(e.data) && phone.value.replace(/\D/g, "") === "7") e.preventDefault();
+  });
+  phone.addEventListener("input", () => {
+    let d = digits();
+    if (d.length > 11 && /^7[78]/.test(d)) d = "7" + d.slice(2); // вставили «+7 8 903…» или «+7 7 903…»
+    if (d && d[0] !== "7") d = "7" + d;
+    d = d.slice(0, 11);
+    const p = [d.slice(1, 4), d.slice(4, 7), d.slice(7, 9), d.slice(9, 11)];
+    phone.value = !d ? "" : "+7" + (p[0] ? ` (${p[0]}` : "") + (p[1] ? `) ${p[1]}` : "") + (p[2] ? `-${p[2]}` : "") + (p[3] ? `-${p[3]}` : "");
+  });
+  phone.addEventListener("focus", () => { if (!phone.value) phone.value = "+7"; });
+  phone.addEventListener("blur", () => { if (phone.value === "+7") phone.value = ""; });
+
+  // Дата не раньше сегодняшней
+  const today = new Date();
+  $("[data-bk-date]", bk).min = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
+  $$("[data-step]", bk).forEach((b) => b.addEventListener("click", () => { people += +b.dataset.step; update(); }));
+  form.addEventListener("change", update);
+
+  const validate = () => {
+    const nameOk = val("name").trim().length >= 2;
+    const phoneOk = digits().length === 11;
+    const agreeOk = form.elements.agree.checked;
+    form.elements.name.closest(".field").classList.toggle("is-error", !nameOk);
+    phone.closest(".field").classList.toggle("is-error", !phoneOk);
+    $(".err--agree", bk).classList.toggle("is-shown", !agreeOk);
+    const bad = !nameOk ? form.elements.name : !phoneOk ? phone : !agreeOk ? form.elements.agree : null;
+    bad?.focus();
+    return !bad;
+  };
+  ["name", "phone"].forEach((n) => form.elements[n].addEventListener("input", (e) => e.target.closest(".field").classList.remove("is-error")));
+  form.elements.agree.addEventListener("change", () => $(".err--agree", bk).classList.remove("is-shown"));
+
+  const message = () => {
+    const { m, format, key } = state();
+    const date = val("date") ? val("date").split("-").reverse().join(".") : "подобрать вместе";
+    const price = m.price(format);
+    const lines = [
+      "Здравствуйте! Заявка на мастер-класс с сайта Studio VO7",
+      "",
+      `Мастер-класс: ${m.name}${format ? (format === "solo" ? " (индивидуально)" : " (в группе)") : ""}`,
+      `${key === "event" ? "Гостей" : "Участников"}: ${people}`,
+      `Дата: ${date}`,
+      `Время: ${val("time")}`,
+      `Имя: ${val("name").trim()}`,
+      `Телефон: ${phone.value}`,
+      `Как связаться: ${val("contact")}`,
+    ];
+    if (val("comment").trim()) lines.push(`Комментарий: ${val("comment").trim()}`);
+    lines.push(`Стоимость: ${price ? rub(price * people) : "рассчитать индивидуально"}`);
+    return lines.join("\n");
+  };
+
+  const showDone = (title, text) => {
+    $("[data-bk-done-title]", bk).textContent = title;
+    $("[data-bk-done-text]", bk).textContent = text;
+    form.hidden = true;
+    done.hidden = false;
+  };
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!validate()) return;
+    window.open(waLink(message()), "_blank", "noopener");
+    showDone("Заявка открыта в WhatsApp", "Отправьте сообщение в открывшемся чате — Ольга ответит и подтвердит запись.");
+  });
+
+  $("[data-bk-tg]", bk).addEventListener("click", async () => {
+    if (!validate()) return;
+    let copied = false;
+    try { await navigator.clipboard.writeText(message()); copied = true; } catch (e) {}
+    window.open(CONTACTS.telegram, "_blank", "noopener");
+    showDone(
+      copied ? "Заявка скопирована" : "Откройте Telegram",
+      copied ? "В открывшемся чате Telegram вставьте текст (удерживайте поле ввода → «Вставить») и отправьте." : "Напишите Ольге в Telegram: мастер-класс, дату и количество участников."
+    );
+  });
+
+  const openBk = (name) => {
+    const key = byName[name] || "first";
+    form.elements.mk.value = key;
+    people = MK[key].min;
+    form.hidden = false;
+    done.hidden = true;
+    update();
+    bk.classList.add("is-open");
+    document.body.style.overflow = "hidden";
+    $(".bk__form", bk).scrollTop = 0;
+  };
+  const closeBk = () => {
+    bk.classList.remove("is-open");
+    document.body.style.overflow = "";
+  };
+  $$("[data-bk-close]", bk).forEach((el) => el.addEventListener("click", closeBk));
+  document.addEventListener("keydown", (e) => e.key === "Escape" && closeBk());
+  $$("[data-mk-book]").forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); openBk(b.dataset.mkBook); }));
+  update();
+}
