@@ -2,22 +2,65 @@
    Studio VO7 — скрипты
    ========================================================= */
 
-/* Куда уходят заявки (форма → письмо на почту через FormSubmit) */
-const CONTACTS = {
-  email: "140033olga@mail.ru",
-  phone: "+7 926 231-53-88",
-  phoneLink: "tel:+79262315388",
-};
-const FORM_ENDPOINT = `https://formsubmit.co/ajax/${CONTACTS.email}`;
-
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const rub = (n) => `${n.toLocaleString("ru-RU")} ₽`;
-const P = window.PRODUCTS || [];
-const C = window.CATEGORIES || {};
+const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const rub = (n) => `${Number(n).toLocaleString("ru-RU")} ₽`;
+
+/* =========================================================
+   Контент из админки: content/site.json (тексты) и content/products.json (товары).
+   Загружаем свежие версии при каждом открытии страницы.
+   ========================================================= */
+const C = { rakoviny: "Раковины", posuda: "Посуда", interior: "Интерьерная керамика" };
+let SITE = {};
+let P = [];
+let CONTACTS = { email: "140033olga@mail.ru", phone: "+7 926 231-53-88", phoneLink: "tel:+79262315388" };
 const priceText = (p) => (p.price ? rub(p.price) : "Цена по запросу");
-const byId = (id) => P.find((p) => p.id === id);
+const byId = (id) => P.find((p) => String(p.id) === String(id));
+const telLink = (phone) => { let d = String(phone).replace(/\D/g, ""); if (d[0] === "8") d = "7" + d.slice(1); return `tel:+${d}`; };
+const lines = (v) => (Array.isArray(v) ? v : String(v || "").split("\n")).map((s) => String(s).trim()).filter(Boolean);
+const getPath = (obj, path) => path.split(".").reduce((v, k) => (v == null ? v : v[k]), obj);
+
+async function loadJSON(url) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 6000);
+  try {
+    const r = await fetch(`${url}?t=${Date.now()}`, { cache: "no-store", signal: ctrl.signal });
+    return r.ok ? await r.json() : null;
+  } catch (e) { return null; } finally { clearTimeout(timer); }
+}
+
+/* Подставляет тексты, фото и ссылки из site.json в размеченные элементы страницы */
+function applySite(site) {
+  const val = (p) => getPath(site, p);
+  $$("[data-c]").forEach((el) => { const v = val(el.dataset.c); if (v != null) el.textContent = v; });
+  $$("[data-src]").forEach((el) => { const v = val(el.dataset.src); if (v) el.src = v; });
+  $$("[data-poster]").forEach((el) => { const v = val(el.dataset.poster); if (v) el.poster = v; });
+  $$("[data-vsrc]").forEach((el) => { const v = val(el.dataset.vsrc); if (v && el.getAttribute("src") !== v) el.src = v; });
+  $$("[data-href]").forEach((el) => { const v = val(el.dataset.href); if (v) el.href = v; });
+  $$("[data-list]").forEach((el) => { const v = val(el.dataset.list); if (Array.isArray(v)) el.innerHTML = v.map((x) => `<li>${esc(x)}</li>`).join(""); });
+  $$("[data-chips]").forEach((el) => { const v = val(el.dataset.chips); if (Array.isArray(v)) el.innerHTML = v.map((x) => `<span>${esc(x)}</span>`).join(""); });
+  const c = site.contacts || {};
+  if (c.phone) {
+    CONTACTS.phone = c.phone;
+    CONTACTS.phoneLink = telLink(c.phone);
+    $$("[data-tel]").forEach((el) => (el.href = CONTACTS.phoneLink));
+  }
+  if (c.email) {
+    CONTACTS.email = c.email;
+    $$("[data-mailto]").forEach((el) => (el.href = `mailto:${c.email}`));
+  }
+}
+
+(async () => {
+  const [site, prods] = await Promise.all([loadJSON("content/site.json"), loadJSON("content/products.json")]);
+  if (site) { SITE = site; applySite(site); }
+  P = (prods && Array.isArray(prods.products) ? prods.products : []).filter((p) => p && p.name && p.visible !== false && Array.isArray(p.images) && p.images.length);
+  start();
+})();
+
+function start() {
+const FORM_ENDPOINT = `https://formsubmit.co/ajax/${CONTACTS.email}`;
 
 /* ---------- Шапка: становится светлой при прокрутке ---------- */
 const header = $(".header");
@@ -196,11 +239,20 @@ if (msg) {
 const bk = $("#bk");
 if (bk) {
   const form = $(".form", bk);
+  // Названия и цены берутся из админки (content/site.json → mk.classes), здесь — запасные значения
+  const fromSite = (key) => ((SITE.mk && SITE.mk.classes) || []).find((c) => c.key === key) || {};
+  const num = (v, d) => (Number.isFinite(Number(v)) && v !== "" && v != null ? Number(v) : d);
+  const F = fromSite("first"), U = fromSite("full"), E = fromSite("event");
   const MK = {
-    first: { name: "Первое знакомство", min: 1, max: 6, price: () => 4000, hint: "до 6 человек", comment: "Что хотите слепить, удобное время" },
-    full:  { name: "Полное погружение", min: 2, max: 3, price: (f) => (f === "solo" ? 8000 : 5500), hint: "в группе 2–3 человека", comment: "Ваша идея: ваза, светильник… Удобное время" },
-    event: { name: "Ваше мероприятие", min: 2, max: 30, price: () => 0, hint: "примерное число гостей", comment: "Повод, пожелания, удобная дата и время" },
+    first: { name: F.title || "Первое знакомство", min: 1, max: 6, price: () => num(F.price_number, 4000), hint: "до 6 человек", comment: "Что хотите слепить, удобное время" },
+    full:  { name: U.title || "Полное погружение", min: 2, max: 3, price: (f) => (f === "solo" ? num(U.price_solo_number, 8000) : num(U.price_number, 5500)), hint: "в группе 2–3 человека", comment: "Ваша идея: ваза, светильник… Удобное время" },
+    event: { name: E.title || "Ваше мероприятие", min: 2, max: 30, price: () => num(E.price_number, 0), hint: "примерное число гостей", comment: "Повод, пожелания, удобная дата и время" },
   };
+  // подписи в форме: названия мастер-классов и цены форматов
+  $$('input[name="mk"]', bk).forEach((r) => { const s = r.nextElementSibling; if (s && MK[r.value]) s.textContent = MK[r.value].name; });
+  const fmt = $$('input[name="format"]', bk);
+  if (fmt[0]) fmt[0].nextElementSibling.textContent = `В группе · ${rub(MK.full.price("group"))}`;
+  if (fmt[1]) fmt[1].nextElementSibling.textContent = `Индивидуально · ${rub(MK.full.price("solo"))}`;
   const out = $("[data-bk-people]", bk);
   const minus = $('[data-step="-1"]', bk), plus = $('[data-step="1"]', bk);
   let people = 1;
@@ -264,11 +316,11 @@ const cardHTML = (p) => `
   <a class="card" href="product.html?id=${p.id}">
     <div class="card__img">
       ${p.badge ? `<span class="card__badge">${esc(p.badge)}</span>` : ""}
-      <img src="${p.images[0]}" alt="${esc(p.name)}" loading="lazy">
-      ${p.images[1] ? `<img src="${p.images[1]}" alt="" loading="lazy">` : ""}
+      <img src="${esc(p.images[0])}" alt="${esc(p.name)}" loading="lazy">
+      ${p.images[1] ? `<img src="${esc(p.images[1])}" alt="" loading="lazy">` : ""}
     </div>
     <div class="card__name">${esc(p.name)}</div>
-    <div class="card__specs">${(p.specs || []).map(esc).join("<br>")}</div>
+    <div class="card__specs">${lines(p.specs).map(esc).join("<br>")}</div>
     <div class="card__price">${priceText(p)}</div>
   </a>`;
 
@@ -306,8 +358,8 @@ if (pp) {
   $("[data-p-cat]").textContent = C[p.category];
   $("[data-p-name]").textContent = p.name;
   $("[data-p-price]").innerHTML = priceText(p) + (p.badge ? `<small>${esc(p.badge)}</small>` : "");
-  $("[data-p-specs]").innerHTML = (p.specs || []).map((s) => `<li>${esc(s)}</li>`).join("");
-  $("[data-p-text]").innerHTML = (p.text || []).map((s) => `<p>${esc(s)}</p>`).join("");
+  $("[data-p-specs]").innerHTML = lines(p.specs).map((s) => `<li>${esc(s)}</li>`).join("");
+  $("[data-p-text]").innerHTML = lines(p.text).map((s) => `<p>${esc(s)}</p>`).join("");
   $("[data-p-order]").addEventListener("click", () => window.openOrder?.(p));
   $("[data-p-more]").innerHTML = P.filter((x) => x.category === p.category && x.id !== p.id).slice(0, 3).map(cardHTML).join("");
 
@@ -391,3 +443,4 @@ if (pp) {
   };
   requestAnimationFrame(tick);
 })();
+}

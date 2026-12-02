@@ -5,7 +5,10 @@
 
 Запуск:  python3 tools/build_pages.py
 """
+import html as _html
+import json
 import os
+import re
 import time
 
 # Номер версии меняется при каждой сборке — браузеры берут свежие стили и скрипты, а не старые из кэша
@@ -13,13 +16,39 @@ VER = time.strftime("%Y%m%d%H%M")
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-PHONE = "+7 926 231-53-88"
-PHONE_LINK = "tel:+79262315388"
-EMAIL = "140033olga@mail.ru"
-TG = "https://t.me/studio_vo7"
-VK = "https://vk.com/studio_vo7"
-IG = "https://www.instagram.com/studio_vo7/"
-ADDRESS = "Жуковский, ул. Гудкова, д. 20"
+# Тексты сайта редактируются в админке (/admin) и лежат в content/site.json.
+# Сборщик подставляет их в HTML, а js/main.js при открытии страницы подтягивает свежую версию файла,
+# поэтому правки из админки видны на сайте сразу, без пересборки.
+S = json.load(open(os.path.join(ROOT, "content", "site.json"), encoding="utf-8"))
+
+def g(path):
+    v = S
+    for k in path.split("."):
+        v = v[int(k)] if isinstance(v, list) else v[k]
+    return v
+
+def t(path):
+    return _html.escape(str(g(path)), quote=True)
+
+def tel(phone):
+    d = re.sub(r"\D", "", phone)
+    if d.startswith("8"):
+        d = "7" + d[1:]
+    return "tel:+" + d
+
+PHONE = t("contacts.phone")
+PHONE_LINK = tel(g("contacts.phone"))
+EMAIL = t("contacts.email")
+TG = t("contacts.telegram")
+VK = t("contacts.vk")
+IG = t("contacts.instagram")
+ADDRESS = t("contacts.address")
+# Атрибуты, по которым js/main.js находит и обновляет контакты
+A_PHONE = 'data-c="contacts.phone"'
+A_TEL = "data-tel"
+A_EMAIL = 'data-c="contacts.email"'
+A_MAIL = "data-mailto"
+A_ADDR = 'data-c="contacts.address"'
 
 # ---------- Иконки ----------
 I = {
@@ -37,9 +66,9 @@ I = {
 
 def socials():
     return f'''<div class="socials">
-          <a class="social" href="{TG}" target="_blank" rel="noopener" aria-label="Telegram">{I["tg"]}</a>
-          <a class="social" href="{VK}" target="_blank" rel="noopener" aria-label="ВКонтакте">{I["vk"]}</a>
-          <a class="social" href="{IG}" target="_blank" rel="noopener" aria-label="Instagram">{I["ig"]}<sup>*</sup></a>
+          <a class="social" href="{TG}" data-href="contacts.telegram" target="_blank" rel="noopener" aria-label="Telegram">{I["tg"]}</a>
+          <a class="social" href="{VK}" data-href="contacts.vk" target="_blank" rel="noopener" aria-label="ВКонтакте">{I["vk"]}</a>
+          <a class="social" href="{IG}" data-href="contacts.instagram" target="_blank" rel="noopener" aria-label="Instagram">{I["ig"]}<sup>*</sup></a>
         </div>'''
 
 def head(title, descr, light=False):
@@ -83,7 +112,7 @@ def head(title, descr, light=False):
       <a href="index.html#contacts">Контакты</a>
     </nav>
     <div class="header__right">
-      <a href="{PHONE_LINK}" class="header__phone" aria-label="Позвонить">{I["phone"]}<span>{PHONE}</span></a>
+      <a href="{PHONE_LINK}" {A_TEL} class="header__phone" aria-label="Позвонить">{I["phone"]}<span {A_PHONE}>{PHONE}</span></a>
       <button class="burger" aria-label="Меню" aria-expanded="false"><span></span></button>
     </div>
   </div>
@@ -100,9 +129,9 @@ def head(title, descr, light=False):
     <a href="index.html#contacts">Контакты</a>
   </nav>
   <div class="mm__foot">
-    <a href="{PHONE_LINK}" class="btn btn--yellow">{I["phone"]}Позвонить</a>
+    <a href="{PHONE_LINK}" {A_TEL} class="btn btn--yellow">{I["phone"]}Позвонить</a>
     <button class="btn btn--line" data-msg="Написать Ольге">{I["mail"]}Написать на почту</button>
-    <p class="mm__mail">{PHONE} · {EMAIL}</p>
+    <p class="mm__mail"><span {A_PHONE}>{PHONE}</span> · <span {A_EMAIL}>{EMAIL}</span></p>
   </div>
 </div>
 '''
@@ -130,13 +159,13 @@ def footer():
       </div>
       <div>
         <h5><a href="index.html#about">Обо мне</a></h5>
-        <ul><li>{ADDRESS}</li></ul>
+        <ul><li {A_ADDR}>{ADDRESS}</li></ul>
       </div>
       <div>
         <h5><a href="index.html#contacts">Контакты</a></h5>
         <ul>
-          <li><a href="{PHONE_LINK}">{PHONE}</a></li>
-          <li><a href="mailto:{EMAIL}">{EMAIL}</a></li>
+          <li><a href="{PHONE_LINK}" {A_TEL} {A_PHONE}>{PHONE}</a></li>
+          <li><a href="mailto:{EMAIL}" {A_MAIL} {A_EMAIL}>{EMAIL}</a></li>
         </ul>
       </div>
       <a href="index.html" class="footer__brand"><img src="img/logo-yellow.png" alt="">STUDIO VO7</a>
@@ -172,7 +201,7 @@ def msg_modal():
       <label class="field"><span>E-mail</span><input type="email" name="email" autocomplete="email" placeholder="если удобнее ответ на почту"></label>
       <label class="field"><span>Сообщение</span><textarea name="message" rows="3" data-msg-text placeholder="Ваш вопрос или пожелания"></textarea></label>
       <button type="submit" class="btn btn--yellow">{I["mail"]}Отправить</button>
-      <p class="form__note">Или позвоните: <a href="{PHONE_LINK}">{PHONE}</a></p>
+      <p class="form__note">Или позвоните: <a href="{PHONE_LINK}" {A_TEL} {A_PHONE}>{PHONE}</a></p>
     </form>
     {done_block()}
   </div>
@@ -230,7 +259,7 @@ def booking_modal():
       <label class="field"><span>Комментарий</span><textarea name="comment" rows="2" data-bk-comment placeholder="Удобное время, пожелания"></textarea></label>
       <div class="form__total"><span>Стоимость</span><b data-bk-total>4 000 ₽</b></div>
       <button type="submit" class="btn btn--yellow">Записаться</button>
-      <p class="form__note">Ольга перезвонит и подтвердит дату. Или позвоните сами: <a href="{PHONE_LINK}">{PHONE}</a></p>
+      <p class="form__note">Ольга перезвонит и подтвердит дату. Или позвоните сами: <a href="{PHONE_LINK}" {A_TEL} {A_PHONE}>{PHONE}</a></p>
     </form>
     {done_block()}
   </div>
@@ -250,47 +279,61 @@ def lightbox():
 
 def end(extra_scripts=""):
     return f'''
-<script src="js/products.js?v={VER}"></script>
 <script src="js/main.js?v={VER}"></script>{extra_scripts}
 </body>
 </html>
 '''
 
 # ---------- Главная ----------
-def mk_panel(n, video, poster, title, price, facts, items, book, active=False):
-    media = (f'<video src="{video}" poster="{poster}" muted loop playsinline preload="metadata" data-autoplay></video>'
-             if video else f'<img src="{poster}" alt="{title}" loading="lazy">')
-    sound = ('<button class="mk-sound" type="button" data-sound aria-label="Включить звук">'
-             '<svg data-off viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m23 9-6 6M17 9l6 6"/></svg>'
-             '<svg data-on hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>'
-             '</button>') if video else ""
-    facts_html = "".join(f"<span>{f}</span>" for f in facts)
-    items_html = "".join(f"<li>{i}</li>" for i in items)
-    return f'''
-      <div class="mk-panel{' is-on' if active else ''}" data-mk-panel="{n}">
-        <div class="mk-video">{media}{sound}</div>
-        <div class="mk-body">
-          <h3 class="h3">{title}</h3>
-          <div class="mk-price">{price}</div>
-          <div class="facts">{facts_html}</div>
-          <ul class="mk-list">{items_html}</ul>
-          <div class="mk-actions">
-            <button class="btn btn--yellow" data-book="{book}">Записаться</button>
-            <a class="btn btn--line" href="{PHONE_LINK}">{I["phone"]}Позвонить</a>
-          </div>
-          <div class="mk-place">{I["pin"]}{ADDRESS}</div>
-        </div>
-      </div>'''
+SOUND = ('<button class="mk-sound" type="button" data-sound aria-label="Включить звук">'
+         '<svg data-off viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m23 9-6 6M17 9l6 6"/></svg>'
+         '<svg data-on hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>'
+         '</button>')
 
-index_main = f'''
+def li(path):
+    return "".join(f"<li>{_html.escape(x)}</li>" for x in g(path))
+
+def chips(path):
+    return "".join(f"<span>{_html.escape(x)}</span>" for x in g(path))
+
+def mk_tab(n):
+    p = f"mk.classes.{n}"
+    return (f'<button class="mk-tab{" is-active" if n == 0 else ""}" data-mk="{n}" role="tab">'
+            f'<b data-c="{p}.title">{t(p + ".title")}</b><span data-c="{p}.tab_note">{t(p + ".tab_note")}</span></button>')
+
+def mk_panel(n):
+    p = f"mk.classes.{n}"
+    key = g(p + ".key")
+    return f"""
+      <div class="mk-panel{' is-on' if n == 0 else ''}" data-mk-panel="{n}">
+        <div class="mk-video"><video src="{t(p + '.video')}" poster="{t(p + '.poster')}" data-vsrc="{p}.video" data-poster="{p}.poster" muted loop playsinline preload="metadata" data-autoplay></video>{SOUND}</div>
+        <div class="mk-body">
+          <h3 class="h3" data-c="{p}.title">{t(p + '.title')}</h3>
+          <div class="mk-price"><span data-c="{p}.price">{t(p + '.price')}</span> <small data-c="{p}.price_note">{t(p + '.price_note')}</small></div>
+          <div class="facts" data-chips="{p}.facts">{chips(p + '.facts')}</div>
+          <ul class="mk-list" data-list="{p}.items">{li(p + '.items')}</ul>
+          <div class="mk-actions">
+            <button class="btn btn--yellow" data-book="{key}">Записаться</button>
+            <a class="btn btn--line" href="{PHONE_LINK}" {A_TEL}>{I["phone"]}Позвонить</a>
+          </div>
+          <div class="mk-place">{I["pin"]}<span {A_ADDR}>{ADDRESS}</span></div>
+        </div>
+      </div>"""
+
+def cat_tile(n):
+    p = f"catalog.tiles.{n}"
+    return (f'<a href="catalog.html?cat={t(p + ".category")}" class="cat reveal"><img src="{t(p + ".photo")}" data-src="{p}.photo" alt="" loading="lazy">'
+            f'<span class="cat__name"><span data-c="{p}.name">{t(p + ".name")}</span><small>Смотреть</small></span></a>')
+
+index_main = f"""
 <main>
   <!-- Первый экран: как на Тильде — блюдо «Мак», логотип, кнопка «Каталог» -->
   <section class="hero">
-    <img class="hero__bg" src="img/plate-poppy.webp" alt="" fetchpriority="high">
+    <img class="hero__bg" src="{t('hero.background')}" data-src="hero.background" alt="" fetchpriority="high">
     <div class="hero__inner">
       <h1 style="margin:0"><img class="hero__logo" src="img/logo-hero.png" alt="Studio_VO7 — керамика ручной работы" width="1200" height="444"></h1>
-      <p class="hero__text">Посуда для дома, интерьерная керамика, раковины ручной работы</p>
-      <a href="catalog.html" class="btn btn--yellow">Каталог</a>
+      <p class="hero__text" data-c="hero.text">{t('hero.text')}</p>
+      <a href="catalog.html" class="btn btn--yellow" data-c="hero.button">{t('hero.button')}</a>
     </div>
   </section>
 
@@ -299,23 +342,19 @@ index_main = f'''
   <!-- Обо мне: два фото и текст между ними -->
   <section class="section about" id="about">
     <div class="container">
-      <h2 class="h2 title-yellow reveal">Обо мне</h2>
+      <h2 class="h2 title-yellow reveal" data-c="about.title">{t('about.title')}</h2>
       <div class="about__grid">
-        <div class="about__photo reveal"><img src="img/olga-portrait.webp" alt="Ольга — автор Studio VO7" loading="lazy" style="object-position:50% 20%"></div>
+        <div class="about__photo reveal"><img src="{t('about.photo_left')}" data-src="about.photo_left" alt="Ольга — автор Studio VO7" loading="lazy" style="object-position:50% 20%"></div>
         <div class="about__text reveal">
-          <p>Привет! Меня зовут Ольга, я создаю уникальную керамику ручной работы. Каждое изделие — это частичка вдохновения, тепла и внимания к деталям.</p>
-          <h3 class="h3">Что я делаю:</h3>
-          <ul class="does">
-            <li>Эксклюзивные раковины из керамики — функциональные и эстетичные</li>
-            <li>Декоративные предметы интерьера</li>
-            <li>Посуду с индивидуальным дизайном</li>
-          </ul>
-          <p>Работаю с натуральными материалами, учитываю пожелания заказчика и создаю вещи, которые наполняют пространство уютом.</p>
-          <p><b>Готова воплотить ваши идеи в жизнь! Давайте творить вместе</b></p>
+          <p data-c="about.intro">{t('about.intro')}</p>
+          <h3 class="h3" data-c="about.subtitle">{t('about.subtitle')}</h3>
+          <ul class="does" data-list="about.items">{li('about.items')}</ul>
+          <p data-c="about.text">{t('about.text')}</p>
+          <p><b data-c="about.accent">{t('about.accent')}</b></p>
         </div>
         <div class="about__side reveal">
-          <div class="about__photo about__photo--right"><img src="img/olga-studio.webp" alt="Ольга в мастерской" loading="lazy" style="object-position:50% 30%"></div>
-          <div class="about__contact"><span>Для связи</span>{socials()}</div>
+          <div class="about__photo about__photo--right"><img src="{t('about.photo_right')}" data-src="about.photo_right" alt="Ольга в мастерской" loading="lazy" style="object-position:50% 30%"></div>
+          <div class="about__contact"><span data-c="about.socials_title">{t('about.socials_title')}</span>{socials()}</div>
         </div>
       </div>
     </div>
@@ -324,11 +363,11 @@ index_main = f'''
   <!-- Каталог: три направления -->
   <section class="section" id="catalog" style="padding-top:0">
     <div class="container">
-      <h2 class="h2 title-yellow reveal">Каталог</h2>
+      <h2 class="h2 title-yellow reveal" data-c="catalog.title">{t('catalog.title')}</h2>
       <div class="cats">
-        <a href="catalog.html?cat=rakoviny" class="cat reveal"><img src="img/sink-shell.webp" alt="" loading="lazy"><span class="cat__name">Раковины<small>Смотреть</small></span></a>
-        <a href="catalog.html?cat=interior" class="cat reveal"><img src="img/vase-strawberry.webp" alt="" loading="lazy"><span class="cat__name">Интерьерная керамика<small>Смотреть</small></span></a>
-        <a href="catalog.html?cat=posuda" class="cat reveal"><img src="img/bowl-spatter.webp" alt="" loading="lazy"><span class="cat__name">Посуда<small>Смотреть</small></span></a>
+        {cat_tile(0)}
+        {cat_tile(1)}
+        {cat_tile(2)}
       </div>
     </div>
   </section>
@@ -337,55 +376,42 @@ index_main = f'''
   <section class="section mk" id="mk">
     <div class="container">
       <div class="mk__head reveal">
-        <h2 class="h2 title-yellow">Мастер-классы</h2>
-        <p class="lead">Все материалы и обжиг изделий входят в стоимость. Готовые работы забираете после обжига.</p>
+        <h2 class="h2 title-yellow" data-c="mk.title">{t('mk.title')}</h2>
+        <p class="lead" data-c="mk.lead">{t('mk.lead')}</p>
       </div>
       <div class="mk__tabs" role="tablist">
-        <button class="mk-tab is-active" data-mk="0" role="tab"><b>Первое знакомство</b><span>4 000 ₽ · 3 часа</span></button>
-        <button class="mk-tab" data-mk="1" role="tab"><b>Полное погружение</b><span>от 5 500 ₽ · 6 часов</span></button>
-        <button class="mk-tab" data-mk="2" role="tab"><b>Ваше мероприятие</b><span>день рождения, друзья, корпоратив</span></button>
+        {mk_tab(0)}
+        {mk_tab(1)}
+        {mk_tab(2)}
       </div>
-{mk_panel(0, "video/mk-group.mp4", "video/mk-group.webp", "Первое знакомство", "4 000 ₽ <small>с человека</small>",
-          ["3 часа", "группа до 6 человек"],
-          ["Лепим чашку, тарелку с оттиском растений, салатник, подсвечник и т.п., расписываем ангобами",
-           "Дату и время анонсирую в соцсетях — или свяжитесь со мной любым удобным способом, и я лично всё расскажу"],
-          "first", active=True)}
-{mk_panel(1, "video/mk-solo.mp4", "video/mk-solo.webp", "Полное погружение", "5 500 ₽ <small>в группе · 8 000 ₽ индивидуально</small>",
-          ["6 часов", "группа 2–3 человека или индивидуально"],
-          ["Лепим более сложные формы: ваза, светильник — можете предложить свои идеи",
-           "О дате и времени договариваемся индивидуально: просто позвоните или напишите мне"],
-          "full")}
-{mk_panel(2, "video/mk-party.mp4", "video/mk-party.webp", "Ваше мероприятие", "по запросу",
-          ["день рождения", "встреча друзей", "корпоратив"],
-          ["Собираете компанию, и мы вместе решаем, как интересно и весело провести время в студии керамики",
-           "Лепим, пьём чай, закусываем…",
-           "Цена зависит от количества людей, ваших пожеланий и продолжительности мероприятия"],
-          "event")}
+{mk_panel(0)}
+{mk_panel(1)}
+{mk_panel(2)}
     </div>
   </section>
 
   <!-- Контакты -->
   <section class="section" id="contacts">
     <div class="container contacts__grid">
-      <div class="contacts__photo reveal"><img src="img/olga-shelves.webp" alt="Ольга в студии на фоне полок с керамикой" loading="lazy"></div>
+      <div class="contacts__photo reveal"><img src="{t('contacts_block.photo')}" data-src="contacts_block.photo" alt="Ольга в студии" loading="lazy"></div>
       <div class="contacts__body reveal">
-        <h2 class="h2 title-yellow">Контакты</h2>
-        <p class="lead">Чтобы купить изделие, заказать своё или записаться на мастер-класс — позвоните или напишите на почту.</p>
+        <h2 class="h2 title-yellow" data-c="contacts_block.title">{t('contacts_block.title')}</h2>
+        <p class="lead" data-c="contacts_block.lead">{t('contacts_block.lead')}</p>
         <div class="rows">
-          <a href="{PHONE_LINK}"><span>Телефон</span><span>{PHONE}</span></a>
-          <a href="mailto:{EMAIL}"><span>Почта</span><span>{EMAIL}</span></a>
-          <div><span>Студия</span><span>{ADDRESS}</span></div>
-          <div><span>Соцсети</span><span class="r-links"><a href="{TG}" target="_blank" rel="noopener">Telegram</a> · <a href="{VK}" target="_blank" rel="noopener">VK</a> · <a href="{IG}" target="_blank" rel="noopener">Instagram*</a></span></div>
+          <a href="{PHONE_LINK}" {A_TEL}><span>Телефон</span><span {A_PHONE}>{PHONE}</span></a>
+          <a href="mailto:{EMAIL}" {A_MAIL}><span>Почта</span><span {A_EMAIL}>{EMAIL}</span></a>
+          <div><span>Студия</span><span {A_ADDR}>{ADDRESS}</span></div>
+          <div><span>Соцсети</span><span class="r-links"><a href="{TG}" data-href="contacts.telegram" target="_blank" rel="noopener">Telegram</a> · <a href="{VK}" data-href="contacts.vk" target="_blank" rel="noopener">VK</a> · <a href="{IG}" data-href="contacts.instagram" target="_blank" rel="noopener">Instagram*</a></span></div>
         </div>
         <div class="contacts__btns">
-          <a href="{PHONE_LINK}" class="btn btn--yellow">{I["phone"]}Позвонить</a>
+          <a href="{PHONE_LINK}" {A_TEL} class="btn btn--yellow">{I["phone"]}Позвонить</a>
           <button class="btn btn--line" data-msg="Написать Ольге">{I["mail"]}Написать на почту</button>
         </div>
       </div>
     </div>
   </section>
 </main>
-'''
+"""
 
 catalog_main = '''
 <main class="page">
@@ -418,7 +444,7 @@ product_main = f'''
         <div class="product__price" data-p-price></div>
         <div class="product__btns">
           <button class="btn btn--yellow" data-p-order>Заказать</button>
-          <a href="{PHONE_LINK}" class="btn btn--line">{I["phone"]}Позвонить</a>
+          <a href="{PHONE_LINK}" {A_TEL} class="btn btn--line">{I["phone"]}Позвонить</a>
         </div>
         <ul class="specs" data-p-specs></ul>
         <div class="descr" data-p-text></div>

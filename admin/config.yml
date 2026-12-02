@@ -1,0 +1,218 @@
+# Админка Studio VO7 (Sveltia CMS)
+# Открывается по адресу: https://studio-vo7.shop/admin/
+# Всё, что меняется здесь, сохраняется в репозиторий на GitHub, и сайт обновляется сам за 1–2 минуты.
+
+backend:
+  name: github
+  repo: depresar/studio-vo7
+  branch: main
+  # Вход по ключу доступа (персональному токену GitHub): вставить один раз, дальше браузер запоминает
+  auth_methods: [token]
+  commit_messages:
+    update: "Админка: изменено «{{slug}}»"
+    uploadMedia: "Админка: загружен файл {{path}}"
+    deleteMedia: "Админка: удалён файл {{path}}"
+
+app_title: Studio VO7 — админка
+site_url: https://studio-vo7.shop
+display_url: https://studio-vo7.shop
+logo:
+  src: ../img/logo-yellow.png
+
+# Куда складываются загруженные фото и видео
+media_folder: img/uploads
+public_folder: /img/uploads
+
+media_libraries:
+  default:
+    config:
+      max_file_size: 60000000 # 60 МБ (для видео)
+      slugify_filename: true
+      transformations:
+        # Фото автоматически сжимаются и переводятся в webp
+        raster_image:
+          format: webp
+          quality: 82
+          width: 1600
+          height: 1600
+
+editor:
+  preview: false
+
+collections:
+  # ---------------------------------------------------------------
+  - name: pages
+    label: Тексты сайта
+    icon: article
+    description: Тексты, фото и видео на главной странице
+    files:
+      # ------------------------- Контакты -------------------------
+      - name: contacts
+        label: Контакты (телефон, почта, соцсети)
+        file: content/site.json
+        format: json
+        fields:
+          - name: contacts
+            label: Контакты
+            widget: object
+            collapsed: false
+            fields:
+              - { name: phone, label: Телефон, widget: string, hint: "Например: +7 926 231-53-88" }
+              - { name: email, label: "Почта (сюда приходят заявки с сайта)", widget: string }
+              - { name: address, label: Адрес студии, widget: string }
+              - { name: telegram, label: "Telegram (ссылка)", widget: string }
+              - { name: vk, label: "ВКонтакте (ссылка)", widget: string }
+              - { name: instagram, label: "Instagram (ссылка)", widget: string }
+          - name: hero
+            label: Первый экран
+            widget: object
+            fields:
+              - { name: text, label: Подпись под логотипом, widget: text }
+              - { name: button, label: Текст кнопки, widget: string }
+              - { name: background, label: Фоновое фото, widget: image }
+          - name: about
+            label: Обо мне
+            widget: object
+            fields:
+              - { name: title, label: Заголовок, widget: string }
+              - { name: intro, label: Первый абзац, widget: text }
+              - { name: subtitle, label: Подзаголовок списка, widget: string }
+              - name: items
+                label: Что я делаю (пункты списка)
+                label_singular: пункт
+                widget: list
+                field: { name: item, label: Пункт, widget: string }
+              - { name: text, label: Второй абзац, widget: text }
+              - { name: accent, label: Выделенная фраза (жирным), widget: text }
+              - { name: photo_left, label: Фото слева, widget: image }
+              - { name: photo_right, label: Фото справа, widget: image }
+              - { name: socials_title, label: Подпись над соцсетями, widget: string }
+          - name: catalog
+            label: Плитки каталога на главной
+            widget: object
+            fields:
+              - { name: title, label: Заголовок, widget: string }
+              - name: tiles
+                label: Плитки
+                label_singular: плитка
+                widget: list
+                allow_add: false
+                allow_remove: false
+                allow_reorder: true
+                summary: "{{fields.name}}"
+                fields:
+                  - { name: name, label: Название, widget: string }
+                  - { name: photo, label: Фото, widget: image }
+                  - name: category
+                    label: Ведёт в раздел каталога
+                    widget: select
+                    options:
+                      - { label: Раковины, value: rakoviny }
+                      - { label: Посуда, value: posuda }
+                      - { label: Интерьерная керамика, value: interior }
+          - name: mk
+            label: Мастер-классы
+            widget: object
+            fields:
+              - { name: title, label: Заголовок блока, widget: string }
+              - { name: lead, label: Текст рядом с заголовком, widget: text }
+              - name: classes
+                label: Мастер-классы
+                label_singular: мастер-класс
+                widget: list
+                allow_add: false
+                allow_remove: false
+                allow_reorder: false
+                summary: "{{fields.title}} — {{fields.price}}"
+                fields:
+                  - { name: key, label: Служебный код (не менять), widget: hidden }
+                  - { name: title, label: Название, widget: string }
+                  - { name: tab_note, label: Подпись на вкладке, widget: string, hint: "Например: 4 000 ₽ · 3 часа" }
+                  - { name: price, label: Цена (как написать на сайте), widget: string, hint: "Например: 4 000 ₽ или «по запросу»" }
+                  - { name: price_note, label: Пояснение к цене, widget: string, required: false, hint: "Например: с человека" }
+                  - name: price_number
+                    label: Цена числом — для расчёта в форме записи
+                    widget: number
+                    value_type: int
+                    min: 0
+                    hint: "Только цифры, без пробелов. 0 — «рассчитаем индивидуально»"
+                  - name: price_solo_number
+                    label: Цена индивидуально числом (только для «Полного погружения»)
+                    widget: number
+                    value_type: int
+                    min: 0
+                    required: false
+                  - name: facts
+                    label: Короткие плашки (длительность, группа)
+                    label_singular: плашка
+                    widget: list
+                    field: { name: fact, label: Плашка, widget: string }
+                  - name: items
+                    label: Описание (пункты)
+                    label_singular: пункт
+                    widget: list
+                    field: { name: item, label: Пункт, widget: text }
+                  - { name: video, label: Видео (mp4), widget: file, accept: "video/mp4,video/*", hint: "Вертикальное видео до 60 МБ. Лучше 20–40 секунд." }
+                  - { name: poster, label: "Обложка видео (видна, пока видео загружается)", widget: image }
+          - name: contacts_block
+            label: Блок «Контакты» внизу
+            widget: object
+            fields:
+              - { name: title, label: Заголовок, widget: string }
+              - { name: lead, label: Текст, widget: text }
+              - { name: photo, label: Фото, widget: image }
+
+  # ---------------------------------------------------------------
+  - name: shop
+    label: Товары
+    icon: storefront
+    description: Каталог изделий — названия, цены, фото и описания
+    files:
+      - name: products
+        label: Все товары
+        file: content/products.json
+        format: json
+        fields:
+          - name: products
+            label: Товары
+            label_singular: товар
+            widget: list
+            add_to_top: true
+            collapsed: true
+            summary: "{{fields.name}} — {{fields.price}} ₽"
+            thumbnail: images
+            fields:
+              - { name: id, label: Код товара, widget: uuid, prefix: "p-", read_only: true }
+              - { name: name, label: Название, widget: string }
+              - name: category
+                label: Раздел
+                widget: select
+                options:
+                  - { label: Раковины, value: rakoviny }
+                  - { label: Посуда, value: posuda }
+                  - { label: Интерьерная керамика, value: interior }
+              - name: price
+                label: Цена, ₽
+                widget: number
+                value_type: int
+                min: 0
+                required: false
+                hint: "Только цифры. Пусто — на сайте будет «Цена по запросу»"
+              - name: badge
+                label: Плашка на фото
+                widget: select
+                required: false
+                default: ""
+                options:
+                  - { label: "— нет —", value: "" }
+                  - { label: Под заказ, value: "Под заказ" }
+                  - { label: Продано, value: "Продано" }
+                  - { label: Новинка, value: "Новинка" }
+              - name: images
+                label: Фото (первое — обложка, порядок можно менять перетаскиванием)
+                widget: image
+                multiple: true
+                min: 1
+              - { name: specs, label: "Характеристики (каждая с новой строки)", widget: text, required: false, hint: "Например: Шамот, глазурь / Ручная работа / высота 30 см" }
+              - { name: text, label: "Описание (каждый абзац с новой строки)", widget: text, required: false }
+              - { name: visible, label: Показывать на сайте, widget: boolean, default: true }
