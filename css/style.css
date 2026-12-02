@@ -372,7 +372,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 
   .cats { grid-template-columns: 1fr; gap: 12px; }
   .cat { aspect-ratio: 16 / 10; }
-  .cat__name small { opacity: 1; transform: none; }
+  .cat__name small { display: none; } /* без жёлтых «Смотреть» — как на компьютере */
 
   .mk__tabs { display: flex; overflow-x: auto; margin: 24px -16px 12px; padding: 0 16px; scrollbar-width: none; gap: 8px; }
   .mk__tabs::-webkit-scrollbar { display: none; }
@@ -411,3 +411,39 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .header:not(.is-light):not(.is-scrolled) .logo__dark { display: none; }
 .menu-open .header .logo__light { display: none !important; }
 .menu-open .header .logo__dark { display: block !important; }
+
+/* =========================================================
+   Компьютер: «Обо мне», «Мастер-классы» и «Контакты»
+   помещаются в один экран целиком (заголовок + фото/видео)
+   ========================================================= */
+@media (min-width: 1081px) {
+  :root { --scr: calc(100svh - var(--head)); --pad: clamp(24px, 4.5vh, 56px); }
+
+  /* Обо мне */
+  .about { min-height: var(--scr); padding: var(--pad) 0; display: flex; align-items: center; }
+  .about > .container { width: 100%; }
+  .about__grid { margin-top: clamp(16px, 3vh, 32px); align-items: center; }
+  .about__photo { aspect-ratio: auto; height: calc(var(--scr) - 2 * var(--pad) - 110px); max-height: 640px; min-height: 360px; }
+  .about__side .about__photo--right { height: calc(var(--scr) - 2 * var(--pad) - 210px); min-height: 280px; }
+  .about__text { font-size: clamp(16px, 2.15vh, 20px); line-height: 1.55; }
+  .about__text p { margin-bottom: 1.6vh; }
+  .about__text .h3 { margin: 2.2vh 0 1.4vh; }
+  .does { gap: 1vh; margin-bottom: 1.8vh; }
+
+  /* Мастер-классы: видео в родных пропорциях, без обрезки */
+  .mk { min-height: var(--scr); padding: var(--pad) 0; display: flex; align-items: center; }
+  .mk > .container { width: 100%; }
+  .mk__tabs { margin: clamp(14px, 2.5vh, 28px) 0 clamp(10px, 1.5vh, 16px); }
+  .mk-tab { padding: clamp(10px, 1.6vh, 18px) 22px; }
+  .mk-panel { padding: clamp(14px, 2.4vh, 28px); grid-template-columns: auto 1fr; }
+  .mk-video { aspect-ratio: auto; max-height: none; height: calc(var(--scr) - 2 * var(--pad) - 250px); min-height: 320px; max-width: 46vw; }
+  .mk-video video, .mk-video img { position: static; width: auto; height: 100%; object-fit: contain; }
+  .mk-body { gap: clamp(10px, 1.8vh, 20px); }
+  .mk-list { font-size: clamp(16px, 2vh, 19px); gap: 1vh; }
+
+  /* Контакты */
+  #contacts { min-height: var(--scr); padding: var(--pad) 0; display: flex; align-items: center; }
+  #contacts > .container { width: 100%; }
+  .contacts__photo { aspect-ratio: auto; height: calc(var(--scr) - 2 * var(--pad)); max-height: 760px; }
+  .contacts__body { gap: clamp(14px, 2.4vh, 26px); }
+}
