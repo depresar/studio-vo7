@@ -125,7 +125,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 /* Вращающийся круглый логотип между блоками */
 .badge { display: grid; place-items: center; margin-top: -70px; position: relative; z-index: 2; }
 .badge__in { width: 140px; height: 140px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 10px 30px -14px rgba(0,0,0,.35); }
-.badge__in img { width: 124px; animation: spin 28s linear infinite; }
+.badge__in img { width: 124px; transform: rotate(var(--spin, 0deg)); will-change: transform; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* ---------- 2. Обо мне ---------- */
@@ -361,9 +361,9 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
   .btn { width: 100%; }
   .hero .btn { width: auto; }
 
-  .badge { margin-top: -56px; }
-  .badge__in { width: 112px; height: 112px; }
-  .badge__in img { width: 98px; }
+  .badge { margin-top: -150px; }
+  .badge__in { width: min(300px, 78vw); height: min(300px, 78vw); }
+  .badge__in img { width: 92%; }
 
   .about__grid { grid-template-columns: 1fr; gap: 24px; }
   .about__text { order: 0; }

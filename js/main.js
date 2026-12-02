@@ -377,3 +377,17 @@ if (pp) {
   document.readyState === "complete" ? ready() : window.addEventListener("load", ready);
   setTimeout(finish, 3500);
 })();
+
+/* ---------- Круглый логотип: крутится от прокрутки (+ медленно сам по себе) ---------- */
+(() => {
+  const img = $(".badge__in img");
+  if (!img || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let idle = 0, last = performance.now();
+  const tick = (now) => {
+    idle += (now - last) * 0.006; // ~6° в секунду, когда страницу не листают
+    last = now;
+    img.style.setProperty("--spin", `${window.scrollY * 0.35 + idle}deg`);
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+})();
