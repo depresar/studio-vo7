@@ -1,147 +1,274 @@
-/* ===== Контакты — меняются в одном месте ===== */
+/* =========================================================
+   Studio VO7 — скрипты
+   ========================================================= */
+
+/* Куда уходят заявки (форма → письмо на почту через FormSubmit) */
 const CONTACTS = {
-  telegram: "https://t.me/+79262315388",
-  whatsapp: "https://wa.me/79262315388",
+  email: "140033olga@mail.ru",
+  phone: "+7 926 231-53-88",
+  phoneLink: "tel:+79262315388",
 };
-const waLink = (text) => `${CONTACTS.whatsapp}?text=${encodeURIComponent(text)}`;
+const FORM_ENDPOINT = `https://formsubmit.co/ajax/${CONTACTS.email}`;
+
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const rub = (n) => `${n.toLocaleString("ru-RU")} ₽`;
 const P = window.PRODUCTS || [];
 const C = window.CATEGORIES || {};
-const price = (p) => (p.price ? `${p.price.toLocaleString("ru-RU")} ₽` : "Цена по запросу");
+const priceText = (p) => (p.price ? rub(p.price) : "Цена по запросу");
 const byId = (id) => P.find((p) => p.id === id);
+
+/* ---------- Шапка: становится светлой при прокрутке ---------- */
+const header = $(".header");
+const onScroll = () => header?.classList.toggle("is-scrolled", window.scrollY > 40);
+onScroll();
+window.addEventListener("scroll", onScroll, { passive: true });
 
 /* ---------- Мобильное меню ---------- */
 const burger = $(".burger");
+const closeMenu = () => { document.body.classList.remove("menu-open"); burger?.setAttribute("aria-expanded", false); };
 burger?.addEventListener("click", () => {
-  // меню открывается ровно под шапкой (бегущая строка сверху может быть видна или уже уехать)
-  const bottom = $(".header").getBoundingClientRect().bottom;
-  document.documentElement.style.setProperty("--menu-top", `${Math.max(0, bottom)}px`);
   const open = document.body.classList.toggle("menu-open");
   burger.setAttribute("aria-expanded", open);
 });
-$$(".mobile-menu a").forEach((a) => a.addEventListener("click", () => {
-  document.body.classList.remove("menu-open");
-  burger?.setAttribute("aria-expanded", false);
-}));
+$$(".mobile-menu a, .mobile-menu button").forEach((a) => a.addEventListener("click", closeMenu));
 
-/* ---------- Карточка товара (HTML) ---------- */
-const cardHTML = (p) => `
-  <button class="card" data-product="${p.id}">
-    <div class="card__img">
-      <img src="${p.image}" alt="${esc(p.name)}" loading="lazy">
-      ${p.badge ? `<span class="card__badge">${esc(p.badge)}</span>` : ""}
-    </div>
-    <div class="card__name">${esc(p.name)}</div>
-    <div class="card__price">${price(p)}</div>
-  </button>`;
-
-/* ---------- Модалка товара ---------- */
-const modal = $(".modal");
-function openProduct(p) {
-  if (!modal || !p) return;
-  $(".modal__img img", modal).src = p.image;
-  $(".modal__img img", modal).alt = p.name;
-  $("[data-m-cat]", modal).textContent = C[p.category] || "";
-  $("[data-m-name]", modal).textContent = p.name;
-  $("[data-m-price]", modal).textContent = price(p);
-  $(".modal__specs", modal).innerHTML = (p.specs || []).map((l) => `<li>${esc(l)}</li>`).join("");
-  $(".modal__desc", modal).innerHTML = (p.text || []).map((l) => `<p>${esc(l)}</p>`).join("");
-  $("[data-wa]", modal).href = waLink(`Здравствуйте! Хочу заказать «${p.name.replace(/[«»]/g, "")}».`);
-  $("[data-tg]", modal).href = CONTACTS.telegram;
-  $(".modal__body", modal).scrollTop = 0;
-  modal.classList.add("is-open");
-  document.body.style.overflow = "hidden";
-  $(".modal__close", modal).focus();
-}
-function closeProduct() {
-  modal?.classList.remove("is-open");
-  document.body.style.overflow = "";
-}
-document.addEventListener("click", (e) => {
-  const el = e.target.closest("[data-product]");
-  if (el) openProduct(byId(el.dataset.product));
-  if (e.target.closest("[data-close]")) closeProduct();
-});
-document.addEventListener("keydown", (e) => e.key === "Escape" && closeProduct());
-
-/* ---------- Слайдер товаров на главной ---------- */
-const slider = $("[data-slider]");
-if (slider) {
-  const track = $("[data-track]", slider);
-  const bar = $(".progress i", slider);
-  const render = () => {
-    // все товары, сначала те, что в наличии
-    const list = P.slice().sort((a, b) => !!a.badge - !!b.badge);
-    track.innerHTML = list.map(cardHTML).join("");
-    update();
-  };
-  const update = () => {
-    const max = track.scrollWidth - track.clientWidth;
-    const w = track.clientWidth / track.scrollWidth;
-    bar.style.width = `${Math.min(1, w) * 100}%`;
-    bar.style.left = `${max > 0 ? (track.scrollLeft / max) * (1 - w) * 100 : 0}%`;
-  };
-  const step = () => ($(".card", track)?.offsetWidth || 300) + 10;
-  $("[data-prev]", slider).addEventListener("click", () => track.scrollBy({ left: -step(), behavior: "smooth" }));
-  $("[data-next]", slider).addEventListener("click", () => track.scrollBy({ left: step(), behavior: "smooth" }));
-  track.addEventListener("scroll", update, { passive: true });
-  window.addEventListener("resize", update);
-  render();
-}
-
-/* ---------- Прелоадер: логотип + линия загрузки ---------- */
-(() => {
-  const pre = $(".preloader");
-  const finish = () => {
-    if (!pre || pre.classList.contains("is-done")) { document.documentElement.classList.add("is-loaded"); return; }
-    pre.classList.add("is-done");
-    setTimeout(() => {
-      pre.classList.add("is-hidden");
-      document.documentElement.classList.add("is-loaded"); // запускает появление названия
-    }, 350);
-  };
-  const start = performance.now();
-  const ready = () => setTimeout(finish, Math.max(0, 900 - (performance.now() - start)));
-  if (document.readyState === "complete") ready();
-  else window.addEventListener("load", ready);
-  setTimeout(finish, 4000); // на медленном интернете не держим дольше 4 секунд
-})();
+/* ---------- Появление блоков при прокрутке ---------- */
+const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+  if (e.isIntersecting) { e.target.classList.add("is-visible"); io.unobserve(e.target); }
+}), { threshold: 0.12 });
+$$(".reveal").forEach((el) => io.observe(el));
 
 /* ---------- Видео: играют, только когда видны ---------- */
 const vio = new IntersectionObserver((entries) => entries.forEach((e) => {
   const v = e.target;
-  if (e.isIntersecting) { v.preload = "auto"; v.play().catch(() => {}); } else v.pause();
+  if (e.isIntersecting && v.offsetParent) { v.preload = "auto"; v.play().catch(() => {}); } else v.pause();
 }), { threshold: 0.3 });
 $$("video[data-autoplay]").forEach((v) => vio.observe(v));
 
-/* ---------- Запись на мастер-класс ---------- */
-$$("[data-mk-book]").forEach((b) => {
-  b.href = waLink(`Здравствуйте! Хочу записаться на мастер-класс «${b.dataset.mkBook}».`);
-  b.target = "_blank";
-  b.rel = "noopener";
+/* ---------- Мастер-классы: вкладки ---------- */
+$$("[data-mk]").forEach((tab) => tab.addEventListener("click", () => {
+  const n = tab.dataset.mk;
+  $$("[data-mk]").forEach((t) => t.classList.toggle("is-active", t === tab));
+  $$("[data-mk-panel]").forEach((p) => {
+    const on = p.dataset.mkPanel === n;
+    p.classList.toggle("is-on", on);
+    const v = $("video", p);
+    if (v) on ? (v.preload = "auto", v.play().catch(() => {})) : v.pause();
+  });
+}));
+
+/* =========================================================
+   Формы: модальные окна, маска телефона, отправка на почту
+   ========================================================= */
+let lastFocus = null;
+function openModal(m) {
+  lastFocus = document.activeElement;
+  $(".form", m).hidden = false;
+  $(".done", m).hidden = true;
+  m.classList.add("is-open");
+  document.body.style.overflow = "hidden";
+  $(".modal__box", m).scrollTop = 0;
+  if (matchMedia("(hover: hover)").matches) setTimeout(() => $("input[name=name]", m)?.focus({ preventScroll: true }), 50);
+}
+function closeModal(m) {
+  m.classList.remove("is-open");
+  document.body.style.overflow = "";
+  lastFocus?.focus?.({ preventScroll: true });
+}
+$$(".modal").forEach((m) => $$("[data-close]", m).forEach((el) => el.addEventListener("click", () => closeModal(m))));
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") $$(".modal.is-open").forEach(closeModal);
 });
 
-/* ---------- Страница каталога ---------- */
+/* Маска телефона +7 (999) 999-99-99; первая «8» или «7» считается кодом страны */
+$$("[data-phone]").forEach((phone) => {
+  const digits = () => phone.value.replace(/\D/g, "");
+  phone.addEventListener("beforeinput", (e) => {
+    if (e.data && /^[78]$/.test(e.data) && digits() === "7") e.preventDefault();
+  });
+  phone.addEventListener("input", () => {
+    let d = digits().replace(/^8/, "7");
+    if (d.length > 11 && /^7[78]/.test(d)) d = "7" + d.slice(2);
+    if (d && d[0] !== "7") d = "7" + d;
+    d = d.slice(0, 11);
+    const p = [d.slice(1, 4), d.slice(4, 7), d.slice(7, 9), d.slice(9, 11)];
+    phone.value = !d ? "" : "+7" + (p[0] ? ` (${p[0]}` : "") + (p[1] ? `) ${p[1]}` : "") + (p[2] ? `-${p[2]}` : "") + (p[3] ? `-${p[3]}` : "");
+  });
+  phone.addEventListener("focus", () => { if (!phone.value) phone.value = "+7"; });
+  phone.addEventListener("blur", () => { if (phone.value === "+7") phone.value = ""; });
+});
+
+function validate(form) {
+  const name = form.elements.name, phone = form.elements.phone;
+  const nameOk = name.value.trim().length >= 2;
+  const phoneOk = phone.value.replace(/\D/g, "").length === 11;
+  name.closest(".field").classList.toggle("is-error", !nameOk);
+  phone.closest(".field").classList.toggle("is-error", !phoneOk);
+  (!nameOk ? name : !phoneOk ? phone : null)?.focus();
+  return nameOk && phoneOk;
+}
+$$(".form input").forEach((i) => i.addEventListener("input", () => i.closest(".field")?.classList.remove("is-error")));
+
+/* Отправка письма. Если сервис недоступен — предлагаем позвонить или написать письмо самим. */
+async function sendMail(form, subject, lines) {
+  const btn = $("[type=submit]", form);
+  const label = btn.innerHTML;
+  btn.disabled = true;
+  btn.textContent = "Отправляем…";
+  const body = Object.fromEntries(lines.filter(([, v]) => v).map(([k, v]) => [k, v]));
+  const box = form.closest(".modal");
+  const done = $(".done", box);
+  try {
+    const r = await fetch(FORM_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ ...body, _subject: subject, _template: "table", _captcha: "false" }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || String(j.success) === "false") throw new Error(j.message || "send failed");
+    $("[data-done-title]", done).textContent = "Спасибо! Заявка отправлена";
+    $("[data-done-text]", done).textContent = "Ольга получит её на почту и свяжется с вами в ближайшее время.";
+  } catch (e) {
+    const text = lines.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join("\n");
+    const mailto = `mailto:${CONTACTS.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+    $("[data-done-title]", done).textContent = "Не получилось отправить";
+    $("[data-done-text]", done).innerHTML =
+      `Пожалуйста, позвоните Ольге: <a href="${CONTACTS.phoneLink}"><b>${CONTACTS.phone}</b></a> — или <a href="${mailto}"><b>отправьте письмо</b></a> на ${CONTACTS.email}, текст заявки уже будет в нём.`;
+  }
+  btn.disabled = false;
+  btn.innerHTML = label;
+  form.hidden = true;
+  done.hidden = false;
+  form.reset();
+}
+
+/* ---------- Форма «Написать Ольге» / «Заказать» ---------- */
+const msg = $("#msg");
+if (msg) {
+  const form = $(".form", msg);
+  const open = (title, product) => {
+    $("[data-msg-title]", msg).textContent = title;
+    form.elements.product.value = product || "";
+    $("[data-msg-text]", msg).placeholder = product ? "Вопросы по изделию, доставка, удобное время для звонка" : "Ваш вопрос или пожелания";
+    openModal(msg);
+  };
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-msg]");
+    if (b) { e.preventDefault(); open(b.dataset.msg, b.dataset.product); }
+  });
+  window.openOrder = (p) => open(`Заказать «${p.name.replace(/[«»]/g, "")}»`, `${p.name} — ${priceText(p)}`);
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!validate(form)) return;
+    const f = form.elements;
+    const product = f.product.value;
+    sendMail(form, product ? `Заказ с сайта: ${product}` : "Сообщение с сайта Studio VO7", [
+      ["Изделие", product],
+      ["Имя", f.name.value.trim()],
+      ["Телефон", f.phone.value],
+      ["E-mail", f.email.value.trim()],
+      ["Сообщение", f.message.value.trim()],
+    ]);
+  });
+}
+
+/* ---------- Форма записи на мастер-класс ---------- */
+const bk = $("#bk");
+if (bk) {
+  const form = $(".form", bk);
+  const MK = {
+    first: { name: "Первое знакомство", min: 1, max: 6, price: () => 4000, hint: "до 6 человек", comment: "Что хотите слепить, удобное время" },
+    full:  { name: "Полное погружение", min: 2, max: 3, price: (f) => (f === "solo" ? 8000 : 5500), hint: "в группе 2–3 человека", comment: "Ваша идея: ваза, светильник… Удобное время" },
+    event: { name: "Ваше мероприятие", min: 2, max: 30, price: () => 0, hint: "примерное число гостей", comment: "Повод, пожелания, удобная дата и время" },
+  };
+  const out = $("[data-bk-people]", bk);
+  const minus = $('[data-step="-1"]', bk), plus = $('[data-step="1"]', bk);
+  let people = 1;
+  const state = () => {
+    const key = form.elements.mk.value;
+    const format = key === "full" ? form.elements.format.value : "";
+    const solo = format === "solo";
+    return { key, format, m: MK[key], min: solo ? 1 : MK[key].min, max: solo ? 1 : MK[key].max };
+  };
+  const update = () => {
+    const { key, format, m, min, max } = state();
+    people = Math.min(max, Math.max(min, people));
+    out.textContent = people;
+    minus.disabled = people <= min;
+    plus.disabled = people >= max;
+    $("[data-bk-format]", bk).hidden = key !== "full";
+    $("[data-bk-title]", bk).textContent = m.name;
+    $("[data-bk-people-label]", bk).textContent = key === "event" ? "Сколько гостей" : "Сколько человек";
+    $("[data-bk-hint]", bk).textContent = format === "solo" ? "индивидуальное занятие" : m.hint;
+    $("[data-bk-comment]", bk).placeholder = m.comment;
+    const price = m.price(format);
+    $("[data-bk-total]", bk).textContent = price ? (people > 1 ? `${rub(price)} × ${people} = ${rub(price * people)}` : rub(price)) : "рассчитаем индивидуально";
+  };
+  $$("[data-step]", bk).forEach((b) => b.addEventListener("click", () => { people += +b.dataset.step; update(); }));
+  form.addEventListener("change", update);
+  const t = new Date();
+  $("[data-bk-date]", bk).min = new Date(t.getTime() - t.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
+  $$("[data-book]").forEach((b) => b.addEventListener("click", () => {
+    form.reset();
+    form.elements.mk.value = b.dataset.book;
+    people = MK[b.dataset.book].min;
+    update();
+    openModal(bk);
+  }));
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!validate(form)) return;
+    const { m, format, key } = state();
+    const f = form.elements;
+    const price = m.price(format);
+    sendMail(form, `Запись на мастер-класс: ${m.name}`, [
+      ["Мастер-класс", m.name + (format ? (format === "solo" ? " (индивидуально)" : " (в группе)") : "")],
+      [key === "event" ? "Гостей" : "Человек", String(people)],
+      ["Дата", f.date.value ? f.date.value.split("-").reverse().join(".") : "подобрать вместе"],
+      ["Имя", f.name.value.trim()],
+      ["Телефон", f.phone.value],
+      ["E-mail", f.email.value.trim()],
+      ["Комментарий", f.comment.value.trim()],
+      ["Стоимость", price ? rub(price * people) : "рассчитать индивидуально"],
+    ]);
+    people = 1;
+  });
+  update();
+}
+
+/* =========================================================
+   Каталог
+   ========================================================= */
+const cardHTML = (p) => `
+  <a class="card" href="product.html?id=${p.id}">
+    <div class="card__img">
+      ${p.badge ? `<span class="card__badge">${esc(p.badge)}</span>` : ""}
+      <img src="${p.images[0]}" alt="${esc(p.name)}" loading="lazy">
+      ${p.images[1] ? `<img src="${p.images[1]}" alt="" loading="lazy">` : ""}
+    </div>
+    <div class="card__name">${esc(p.name)}</div>
+    <div class="card__specs">${(p.specs || []).map(esc).join("<br>")}</div>
+    <div class="card__price">${priceText(p)}</div>
+  </a>`;
+
 const grid = $("[data-catalog]");
 if (grid) {
-  const tabs = $("[data-catalog-tabs]");
+  const filters = $("[data-filters]");
   let cat = new URLSearchParams(location.search).get("cat") || "all";
   if (cat !== "all" && !C[cat]) cat = "all";
-  const count = (c) => (c === "all" ? P.length : P.filter((p) => p.category === c).length);
-  tabs.innerHTML = [["all", "Все"], ...Object.entries(C)]
-    .map(([k, v]) => `<button class="tab" data-cat="${k}">${v} · ${count(k)}</button>`)
-    .join("");
+  filters.innerHTML = [["all", "Все"], ...Object.entries(C)].map(([k, v]) => `<button class="filter" data-cat="${k}">${v}</button>`).join("");
   const render = () => {
-    $$(".tab", tabs).forEach((t) => t.classList.toggle("is-active", t.dataset.cat === cat));
+    $$(".filter", filters).forEach((f) => f.classList.toggle("is-active", f.dataset.cat === cat));
     const list = cat === "all" ? P : P.filter((p) => p.category === cat);
-    grid.innerHTML = list.length ? list.map(cardHTML).join("") : `<p class="empty">В этой категории пока пусто — напишите, и я сделаю изделие под заказ.</p>`;
+    grid.innerHTML = list.length ? list.map(cardHTML).join("") : `<p class="empty">Здесь пока пусто</p>`;
   };
-  tabs.addEventListener("click", (e) => {
-    const t = e.target.closest(".tab");
-    if (!t) return;
-    cat = t.dataset.cat;
+  filters.addEventListener("click", (e) => {
+    const f = e.target.closest(".filter");
+    if (!f) return;
+    cat = f.dataset.cat;
     const url = new URL(location);
     cat === "all" ? url.searchParams.delete("cat") : url.searchParams.set("cat", cat);
     history.replaceState(null, "", url);
@@ -150,163 +277,85 @@ if (grid) {
   render();
 }
 
-/* ---------- Cookie ---------- */
-const cookie = $(".cookie");
-let cookieOk = false;
-try { cookieOk = localStorage.getItem("cookie-ok") === "1"; } catch (e) {}
-if (cookie && !cookieOk) cookie.hidden = false;
-cookie?.querySelector("button").addEventListener("click", () => {
-  cookie.hidden = true;
-  try { localStorage.setItem("cookie-ok", "1"); } catch (e) {}
-});
+/* =========================================================
+   Страница товара: галерея + полноэкранный просмотр
+   ========================================================= */
+const pp = $("[data-product-page]");
+if (pp) {
+  const p = byId(new URLSearchParams(location.search).get("id")) || P[0];
+  document.title = `${p.name} — Studio VO7`;
+  $("[data-back]").href = `catalog.html?cat=${p.category}`;
+  $("[data-p-cat]").textContent = C[p.category];
+  $("[data-p-name]").textContent = p.name;
+  $("[data-p-price]").innerHTML = priceText(p) + (p.badge ? `<small>${esc(p.badge)}</small>` : "");
+  $("[data-p-specs]").innerHTML = (p.specs || []).map((s) => `<li>${esc(s)}</li>`).join("");
+  $("[data-p-text]").innerHTML = (p.text || []).map((s) => `<p>${esc(s)}</p>`).join("");
+  $("[data-p-order]").addEventListener("click", () => window.openOrder?.(p));
+  $("[data-p-more]").innerHTML = P.filter((x) => x.category === p.category && x.id !== p.id).slice(0, 3).map(cardHTML).join("");
 
-/* ---------- Форма записи на мастер-класс ---------- */
-const bk = $(".bk");
-if (bk) {
-  const form = $(".bk__form", bk);
-  const done = $(".bk__done", bk);
-  // Условия мастер-классов: цены, лимиты участников, фото
-  const MK = {
-    first: { name: "Первое знакомство", img: "video/mk-cup.webp", min: 1, max: 6, price: () => 4000, hint: "до 6 человек", comment: "Что хотите слепить: чашку, тарелку, подсвечник…" },
-    full:  { name: "Полное погружение", img: "img/mk-rolling.webp", min: 2, max: 3, price: (f) => (f === "solo" ? 8000 : 5500), hint: "в группе 2–3 человека", comment: "Ваша идея: ваза, светильник…" },
-    event: { name: "Ваше мероприятие", img: "video/mk-tile.webp", min: 2, max: 30, price: () => 0, hint: "сколько примерно гостей", comment: "Повод (день рождения, корпоратив), пожелания, нужен ли чай и угощения" },
+  const imgs = p.images;
+  let i = 0;
+  const main = $("[data-g-img]");
+  const thumbs = $("[data-g-thumbs]");
+  thumbs.innerHTML = imgs.map((src, n) => `<button class="thumb" data-n="${n}" aria-label="Фото ${n + 1}"><img src="${src}" alt="" loading="lazy"></button>`).join("");
+  const lb = $(".lightbox");
+  const lbImg = $("img", lb);
+  const show = (n) => {
+    i = (n + imgs.length) % imgs.length;
+    main.style.opacity = 0;
+    setTimeout(() => { main.src = imgs[i]; main.alt = `${p.name} — фото ${i + 1}`; main.style.opacity = 1; }, 120);
+    lbImg.src = imgs[i];
+    $("[data-g-count]").textContent = `${i + 1} / ${imgs.length}`;
+    $("[data-lb-count]").textContent = `${i + 1} / ${imgs.length}`;
+    $$(".thumb", thumbs).forEach((t) => t.classList.toggle("is-active", +t.dataset.n === i));
   };
-  const byName = Object.fromEntries(Object.entries(MK).map(([k, v]) => [v.name, k]));
-  const peopleOut = $("[data-bk-people]", bk);
-  const minus = $('[data-step="-1"]', bk);
-  const plus = $('[data-step="1"]', bk);
-  const rub = (n) => `${n.toLocaleString("ru-RU")} ₽`;
-  let people = 1;
+  const one = imgs.length < 2;
+  $$("[data-g-prev], [data-g-next], [data-g-count], [data-lb-prev], [data-lb-next]").forEach((el) => (el.hidden = one));
+  if (one) thumbs.hidden = true;
+  $("[data-g-prev]").addEventListener("click", (e) => { e.stopPropagation(); show(i - 1); });
+  $("[data-g-next]").addEventListener("click", (e) => { e.stopPropagation(); show(i + 1); });
+  thumbs.addEventListener("click", (e) => { const t = e.target.closest(".thumb"); if (t) show(+t.dataset.n); });
 
-  const val = (name) => form.elements[name].value;
-  const state = () => {
-    const key = val("mk");
-    const format = key === "full" ? val("format") : "";
-    const m = MK[key];
-    const min = format === "solo" ? 1 : m.min;
-    const max = format === "solo" ? 1 : m.max;
-    return { key, format, m, min, max };
-  };
-
-  const update = () => {
-    const { key, format, m, min, max } = state();
-    people = Math.min(max, Math.max(min, people));
-    peopleOut.textContent = people;
-    minus.disabled = people <= min;
-    plus.disabled = people >= max;
-    $("[data-bk-format]", bk).hidden = key !== "full";
-    $("[data-bk-title]", bk).textContent = m.name;
-    $("[data-bk-img]", bk).src = m.img;
-    $("[data-bk-people-label]", bk).textContent = key === "event" ? "Гостей" : "Участников";
-    $("[data-bk-people-hint]", bk).textContent = format === "solo" ? "индивидуальное занятие" : m.hint;
-    $("[data-bk-comment]", bk).placeholder = m.comment;
-    const price = m.price(format);
-    $("[data-bk-total]", bk).textContent = price
-      ? (people > 1 ? `${rub(price)} × ${people} = ${rub(price * people)}` : rub(price))
-      : "рассчитаем индивидуально";
-  };
-
-  // Маска телефона: +7 (999) 999-99-99
-  const phone = $("[data-bk-phone]", bk);
-  const digits = () => phone.value.replace(/\D/g, "").replace(/^8/, "7");
-  // Если после «+7» человек начинает номер с 8 или 7 (по привычке), считаем это кодом страны
-  phone.addEventListener("beforeinput", (e) => {
-    if (e.data && /^[78]$/.test(e.data) && phone.value.replace(/\D/g, "") === "7") e.preventDefault();
+  // Полноэкранный просмотр: клик по большому фото
+  const openLb = () => { lb.classList.add("is-open"); document.body.style.overflow = "hidden"; };
+  const closeLb = () => { lb.classList.remove("is-open"); document.body.style.overflow = ""; };
+  $("[data-g-main]").addEventListener("click", openLb);
+  $("[data-lb-close]").addEventListener("click", closeLb);
+  $("[data-lb-prev]").addEventListener("click", () => show(i - 1));
+  $("[data-lb-next]").addEventListener("click", () => show(i + 1));
+  lb.addEventListener("click", (e) => { if (e.target === lb) closeLb(); });
+  lbImg.addEventListener("click", () => show(i + 1));
+  document.addEventListener("keydown", (e) => {
+    if (!lb.classList.contains("is-open")) return;
+    if (e.key === "Escape") closeLb();
+    if (e.key === "ArrowLeft") show(i - 1);
+    if (e.key === "ArrowRight") show(i + 1);
   });
-  phone.addEventListener("input", () => {
-    let d = digits();
-    if (d.length > 11 && /^7[78]/.test(d)) d = "7" + d.slice(2); // вставили «+7 8 903…» или «+7 7 903…»
-    if (d && d[0] !== "7") d = "7" + d;
-    d = d.slice(0, 11);
-    const p = [d.slice(1, 4), d.slice(4, 7), d.slice(7, 9), d.slice(9, 11)];
-    phone.value = !d ? "" : "+7" + (p[0] ? ` (${p[0]}` : "") + (p[1] ? `) ${p[1]}` : "") + (p[2] ? `-${p[2]}` : "") + (p[3] ? `-${p[3]}` : "");
+  // Свайп пальцем на телефоне (и на большом фото, и в полноэкранном режиме)
+  [$("[data-g-main]"), lb].forEach((el) => {
+    let x0 = null;
+    el.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    el.addEventListener("touchend", (e) => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 40) { show(dx < 0 ? i + 1 : i - 1); el._swiped = true; setTimeout(() => (el._swiped = false), 50); }
+      x0 = null;
+    });
   });
-  phone.addEventListener("focus", () => { if (!phone.value) phone.value = "+7"; });
-  phone.addEventListener("blur", () => { if (phone.value === "+7") phone.value = ""; });
-
-  // Дата не раньше сегодняшней
-  const today = new Date();
-  $("[data-bk-date]", bk).min = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-
-  $$("[data-step]", bk).forEach((b) => b.addEventListener("click", () => { people += +b.dataset.step; update(); }));
-  form.addEventListener("change", update);
-
-  const validate = () => {
-    const nameOk = val("name").trim().length >= 2;
-    const phoneOk = digits().length === 11;
-    const agreeOk = form.elements.agree.checked;
-    form.elements.name.closest(".field").classList.toggle("is-error", !nameOk);
-    phone.closest(".field").classList.toggle("is-error", !phoneOk);
-    $(".err--agree", bk).classList.toggle("is-shown", !agreeOk);
-    const bad = !nameOk ? form.elements.name : !phoneOk ? phone : !agreeOk ? form.elements.agree : null;
-    bad?.focus();
-    return !bad;
-  };
-  ["name", "phone"].forEach((n) => form.elements[n].addEventListener("input", (e) => e.target.closest(".field").classList.remove("is-error")));
-  form.elements.agree.addEventListener("change", () => $(".err--agree", bk).classList.remove("is-shown"));
-
-  const message = () => {
-    const { m, format, key } = state();
-    const date = val("date") ? val("date").split("-").reverse().join(".") : "подобрать вместе";
-    const price = m.price(format);
-    const lines = [
-      "Здравствуйте! Заявка на мастер-класс с сайта Studio VO7",
-      "",
-      `Мастер-класс: ${m.name}${format ? (format === "solo" ? " (индивидуально)" : " (в группе)") : ""}`,
-      `${key === "event" ? "Гостей" : "Участников"}: ${people}`,
-      `Дата: ${date}`,
-      `Время: ${val("time")}`,
-      `Имя: ${val("name").trim()}`,
-      `Телефон: ${phone.value}`,
-      `Как связаться: ${val("contact")}`,
-    ];
-    if (val("comment").trim()) lines.push(`Комментарий: ${val("comment").trim()}`);
-    lines.push(`Стоимость: ${price ? rub(price * people) : "рассчитать индивидуально"}`);
-    return lines.join("\n");
-  };
-
-  const showDone = (title, text) => {
-    $("[data-bk-done-title]", bk).textContent = title;
-    $("[data-bk-done-text]", bk).textContent = text;
-    form.hidden = true;
-    done.hidden = false;
-  };
-
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    if (!validate()) return;
-    window.open(waLink(message()), "_blank", "noopener");
-    showDone("Заявка открыта в WhatsApp", "Отправьте сообщение в открывшемся чате — Ольга ответит и подтвердит запись.");
-  });
-
-  $("[data-bk-tg]", bk).addEventListener("click", async () => {
-    if (!validate()) return;
-    let copied = false;
-    try { await navigator.clipboard.writeText(message()); copied = true; } catch (e) {}
-    window.open(CONTACTS.telegram, "_blank", "noopener");
-    showDone(
-      copied ? "Заявка скопирована" : "Откройте Telegram",
-      copied ? "В открывшемся чате Telegram вставьте текст (удерживайте поле ввода → «Вставить») и отправьте." : "Напишите Ольге в Telegram: мастер-класс, дату и количество участников."
-    );
-  });
-
-  const openBk = (name) => {
-    const key = byName[name] || "first";
-    form.elements.mk.value = key;
-    people = MK[key].min;
-    form.hidden = false;
-    done.hidden = true;
-    update();
-    bk.classList.add("is-open");
-    document.body.style.overflow = "hidden";
-    $(".bk__form", bk).scrollTop = 0;
-  };
-  const closeBk = () => {
-    bk.classList.remove("is-open");
-    document.body.style.overflow = "";
-  };
-  $$("[data-bk-close]", bk).forEach((el) => el.addEventListener("click", closeBk));
-  document.addEventListener("keydown", (e) => e.key === "Escape" && closeBk());
-  $$("[data-mk-book]").forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); openBk(b.dataset.mkBook); }));
-  update();
+  show(0);
 }
+
+/* ---------- Прелоадер: логотип + линия загрузки ---------- */
+(() => {
+  const pre = $(".preloader");
+  if (!pre) return;
+  const finish = () => {
+    if (pre.classList.contains("is-done")) return;
+    pre.classList.add("is-done");
+    setTimeout(() => { pre.classList.add("is-hidden"); document.documentElement.classList.add("is-loaded"); }, 300);
+  };
+  const t0 = performance.now();
+  const ready = () => setTimeout(finish, Math.max(0, 700 - (performance.now() - t0)));
+  document.readyState === "complete" ? ready() : window.addEventListener("load", ready);
+  setTimeout(finish, 3500);
+})();
