@@ -57,6 +57,24 @@ $$("[data-mk]").forEach((tab) => tab.addEventListener("click", () => {
     const v = $("video", p);
     if (v) on ? (v.preload = "auto", v.play().catch(() => {})) : v.pause();
   });
+  setSound(null); // при смене вкладки звук выключается
+}));
+
+/* ---------- Звук в видео мастер-классов (по умолчанию без звука) ---------- */
+function setSound(btn) {
+  $$("[data-sound]").forEach((b) => {
+    const on = b === btn;
+    const v = b.parentElement.querySelector("video");
+    v.muted = !on;
+    if (on) v.play().catch(() => {});
+    $("[data-on]", b).hidden = !on;
+    $("[data-off]", b).hidden = on;
+    b.setAttribute("aria-label", on ? "Выключить звук" : "Включить звук");
+  });
+}
+$$("[data-sound]").forEach((b) => b.addEventListener("click", () => {
+  const v = b.parentElement.querySelector("video");
+  setSound(v.muted ? b : null);
 }));
 
 /* =========================================================

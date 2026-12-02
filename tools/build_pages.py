@@ -256,11 +256,15 @@ def end(extra_scripts=""):
 def mk_panel(n, video, poster, title, price, facts, items, book, active=False):
     media = (f'<video src="{video}" poster="{poster}" muted loop playsinline preload="metadata" data-autoplay></video>'
              if video else f'<img src="{poster}" alt="{title}" loading="lazy">')
+    sound = ('<button class="mk-sound" type="button" data-sound aria-label="Включить звук">'
+             '<svg data-off viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m23 9-6 6M17 9l6 6"/></svg>'
+             '<svg data-on hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>'
+             '</button>') if video else ""
     facts_html = "".join(f"<span>{f}</span>" for f in facts)
     items_html = "".join(f"<li>{i}</li>" for i in items)
     return f'''
       <div class="mk-panel{' is-on' if active else ''}" data-mk-panel="{n}">
-        <div class="mk-video">{media}</div>
+        <div class="mk-video">{media}{sound}</div>
         <div class="mk-body">
           <h3 class="h3">{title}</h3>
           <div class="mk-price">{price}</div>
@@ -337,17 +341,17 @@ index_main = f'''
         <button class="mk-tab" data-mk="1" role="tab"><b>Полное погружение</b><span>от 5 500 ₽ · 6 часов</span></button>
         <button class="mk-tab" data-mk="2" role="tab"><b>Ваше мероприятие</b><span>день рождения, друзья, корпоратив</span></button>
       </div>
-{mk_panel(0, "video/mk-cup.mp4", "video/mk-cup.webp", "Первое знакомство", "4 000 ₽ <small>с человека</small>",
+{mk_panel(0, "video/mk-group.mp4", "video/mk-group.webp", "Первое знакомство", "4 000 ₽ <small>с человека</small>",
           ["3 часа", "группа до 6 человек"],
           ["Лепим чашку, тарелку с оттиском растений, салатник, подсвечник и т.п., расписываем ангобами",
            "Дату и время анонсирую в соцсетях — или свяжитесь со мной любым удобным способом, и я лично всё расскажу"],
           "first", active=True)}
-{mk_panel(1, "", "img/mk-rolling.webp", "Полное погружение", "5 500 ₽ <small>в группе · 8 000 ₽ индивидуально</small>",
+{mk_panel(1, "video/mk-solo.mp4", "video/mk-solo.webp", "Полное погружение", "5 500 ₽ <small>в группе · 8 000 ₽ индивидуально</small>",
           ["6 часов", "группа 2–3 человека или индивидуально"],
           ["Лепим более сложные формы: ваза, светильник — можете предложить свои идеи",
            "О дате и времени договариваемся индивидуально: просто позвоните или напишите мне"],
           "full")}
-{mk_panel(2, "video/mk-tile.mp4", "video/mk-tile.webp", "Ваше мероприятие", "по запросу",
+{mk_panel(2, "video/mk-party.mp4", "video/mk-party.webp", "Ваше мероприятие", "по запросу",
           ["день рождения", "встреча друзей", "корпоратив"],
           ["Собираете компанию, и мы вместе решаем, как интересно и весело провести время в студии керамики",
            "Лепим, пьём чай, закусываем…",
