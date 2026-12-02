@@ -383,6 +383,15 @@ function applyToFrame() {
   if (active && active.isConnected && active.focus) active.focus();
 }
 
+/* Фото под курсором: само фото или обложка плитки каталога (поверх неё лежат затемнение и подпись) */
+const imgAt = (t) => {
+  if (!t || !t.closest) return null;
+  const img = t.closest("img[data-src]");
+  if (img) return img;
+  const tile = t.closest(".cat");
+  return tile && !t.closest("[data-pop]") ? tile.querySelector("img[data-src]") : null;
+};
+
 /* Где кликом нельзя редактировать на месте (текст внутри кнопки или ссылки) — маленькое окошко */
 const inControl = (el) => el.closest("button, a");
 
@@ -427,7 +436,7 @@ function setupFrame() {
   ib.hidden = true;
   d.body.appendChild(ib);
   d.addEventListener("mouseover", (e) => {
-    const img = e.target.closest && e.target.closest("img[data-src]");
+    const img = imgAt(e.target);
     if (!img) { ib.hidden = true; return; }
     const r = img.getBoundingClientRect();
     ib.style.left = `${r.left + w.scrollX + 12}px`;
@@ -439,7 +448,7 @@ function setupFrame() {
   d.addEventListener("click", (e) => {
     const t = e.target;
     if (t.closest(".vo7-pop, .vo7-vbtn")) return;
-    const img = t.closest("img[data-src]");
+    const img = imgAt(t);
     if (img) { e.preventDefault(); e.stopPropagation(); replaceMedia(img.dataset.src); return; }
     const pop = t.closest("[data-pop]");
     if (pop) { e.preventDefault(); e.stopPropagation(); const tab = pop.closest("[data-mk]"); if (tab) tab.click(); openPop(pop); return; }
