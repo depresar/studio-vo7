@@ -6,6 +6,10 @@
 Запуск:  python3 tools/build_pages.py
 """
 import os
+import time
+
+# Номер версии меняется при каждой сборке — браузеры берут свежие стили и скрипты, а не старые из кэша
+VER = time.strftime("%Y%m%d%H%M")
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -53,7 +57,7 @@ def head(title, descr, light=False):
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v={VER}">
   <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -246,8 +250,8 @@ def lightbox():
 
 def end(extra_scripts=""):
     return f'''
-<script src="js/products.js"></script>
-<script src="js/main.js"></script>{extra_scripts}
+<script src="js/products.js?v={VER}"></script>
+<script src="js/main.js?v={VER}"></script>{extra_scripts}
 </body>
 </html>
 '''
