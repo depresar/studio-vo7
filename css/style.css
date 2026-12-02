@@ -404,3 +404,10 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
   .g-arrow { width: 42px; height: 42px; margin-top: -21px; }
   .lightbox .g-arrow { display: none; }
 }
+
+/* Логотип в шапке: белые линии на тёмном первом экране, чёрные — на белой шапке */
+.logo__light { display: none; }
+.header:not(.is-light):not(.is-scrolled) .logo__light { display: block; }
+.header:not(.is-light):not(.is-scrolled) .logo__dark { display: none; }
+.menu-open .header .logo__light { display: none !important; }
+.menu-open .header .logo__dark { display: block !important; }
